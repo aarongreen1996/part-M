@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Approach route — Part M</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1B211E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Part M">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{
+  --board:#1B211E; --board2:#232B27; --panel:#1F2723;
+  --ink:#EAE7DE; --dim:#98A29B; --rule:#38423C; --rule2:#4A554E;
+  --spray:#FF3E7F;      /* setting-out spray: the critical line */
+  --pass:#4FC7A1;       /* fits */
+  --warn:#F0A93B;       /* tight */
+  --mono:ui-monospace,"SF Mono","Cascadia Mono","Roboto Mono",Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--board); color:var(--ink); font-family:var(--sans);
+  font-size:15px; line-height:1.5; padding:0 0 64px;
+  background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);
+  background-size:24px 24px;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:0 14px}
+
+/* ---------- title block ---------- */
+header{border-bottom:1px solid var(--rule);margin-bottom:14px;padding:16px 0 12px}
+.eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim)}
+h1{font-family:var(--mono);font-size:26px;font-weight:600;letter-spacing:-.01em;margin:6px 0 2px;line-height:1.1}
+h1 em{font-style:normal;color:var(--spray)}
+.sub{font-size:13px;color:var(--dim);margin:0}
+.tblock{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.tblock input{width:100%}
+
+/* ---------- panels ---------- */
+section.card{background:var(--panel);border:1px solid var(--rule);border-radius:3px;padding:14px;margin-bottom:12px}
+.cap{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);
+     display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.cap b{color:var(--ink);font-weight:600}
+
+/* ---------- controls ---------- */
+label.lab{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin:0 0 5px}
+input[type=number],input[type=text]{
+  font-family:var(--mono);font-size:19px;background:var(--board2);color:var(--ink);
+  border:1px solid var(--rule2);border-radius:2px;padding:11px 10px;width:100%;
+}
+input[type=text]{font-size:14px;padding:9px 10px}
+input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--spray);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--spray);margin:10px 0 0;height:26px}
+.field{margin-bottom:16px}
+.hint{font-family:var(--mono);font-size:10.5px;color:var(--dim);margin-top:6px;letter-spacing:.02em}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+.seg{display:flex;border:1px solid var(--rule2);border-radius:2px;overflow:hidden}
+.seg button{flex:1;background:transparent;border:0;border-right:1px solid var(--rule2);color:var(--dim);
+  font-family:var(--mono);font-size:12px;letter-spacing:.06em;padding:11px 4px;cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--spray);color:#12100F;font-weight:700}
+.toggles{display:flex;flex-direction:column;gap:9px;margin-top:4px}
+.tog{display:flex;align-items:flex-start;gap:9px;font-size:13px;color:var(--ink);cursor:pointer}
+.tog input{width:20px;height:20px;accent-color:var(--spray);flex:0 0 auto;margin:1px 0 0}
+.tog span small{display:block;color:var(--dim);font-size:11.5px;line-height:1.35}
+
+/* ---------- verdict ---------- */
+.verdict{border:1px solid var(--rule2);border-left:4px solid var(--spray);border-radius:2px;padding:14px;background:var(--board2)}
+.vnums{display:flex;flex-wrap:wrap;gap:18px;align-items:baseline}
+.vnum{font-family:var(--mono);font-size:34px;font-weight:600;letter-spacing:-.02em;line-height:1}
+.vnum small{font-size:12px;color:var(--dim);letter-spacing:.12em;display:block;margin-bottom:4px;font-weight:400}
+.vtype{font-family:var(--mono);font-size:15px;letter-spacing:.14em;text-transform:uppercase;margin-top:12px;color:var(--spray);font-weight:700}
+.vwhy{font-size:13.5px;color:var(--ink);margin-top:6px}
+.ref{font-family:var(--mono);font-size:10.5px;color:var(--dim);letter-spacing:.04em}
+
+/* gradient scale — signature */
+.scale{margin-top:16px}
+.scale svg{width:100%;height:62px;display:block}
+
+/* ---------- drawing ---------- */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--rule);margin-bottom:10px}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--dim);
+  font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;padding:9px 12px;cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--spray)}
+.stage{background:var(--board2);border:1px solid var(--rule);border-radius:2px}
+.stage svg{width:100%;height:auto;display:block}
+.spin{display:none;gap:12px;margin-top:10px}
+.spin.on{display:grid;grid-template-columns:1fr 1fr}
+.spin label{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+
+/* ---------- results ---------- */
+.badge{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  padding:5px 9px;border-radius:2px;font-weight:700}
+.b-pass{background:var(--pass);color:#0C1512}
+.b-warn{background:var(--warn);color:#1A1206}
+.b-fail{background:var(--spray);color:#160A0F}
+.sched .srow{padding:9px 0;border-bottom:1px solid var(--rule)}
+.sched .srow:last-child{border-bottom:0}
+.sched .k{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--dim);margin-bottom:3px}
+.sched .v{font-size:14px;line-height:1.45;color:var(--ink);overflow-wrap:anywhere;hyphens:auto}
+.sched .v b{font-family:var(--mono)}
+@media (min-width:600px){
+  .sched .srow{display:grid;grid-template-columns:236px 1fr;gap:16px;align-items:baseline}
+  .sched .k{margin-bottom:0}
+}
+ul.reqs{list-style:none;margin:0;padding:0}
+ul.reqs li{padding:8px 0 8px 18px;border-bottom:1px solid var(--rule);font-size:13.5px;position:relative}
+ul.reqs li:before{content:"";position:absolute;left:0;top:15px;width:8px;height:1px;background:var(--rule2)}
+ul.reqs li:last-child{border-bottom:0}
+.opt{border:1px solid var(--rule);border-left:3px solid var(--rule2);border-radius:2px;padding:11px 12px;margin-bottom:9px;background:var(--board2)}
+.opt.live{border-left-color:var(--pass)}
+.opt.off{opacity:.55}
+.opt h4{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin:0 0 5px;font-weight:600}
+.opt p{margin:0;font-size:13.5px;color:var(--ink)}
+.opt .num{font-family:var(--mono);color:var(--spray)}
+.opt.live .num{color:var(--pass)}
+.chk{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule);font-size:13px}
+.chk:last-child{border-bottom:0}
+.chk .r{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.ok{color:var(--pass)} .no{color:var(--spray)}
+button.act{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;background:transparent;
+  border:1px solid var(--rule2);color:var(--ink);padding:11px 14px;border-radius:2px;cursor:pointer}
+button.act:hover{border-color:var(--spray);color:var(--spray)}
+footer{font-size:11.5px;color:var(--dim);border-top:1px solid var(--rule);padding-top:14px;margin-top:8px;line-height:1.6}
+
+@media (min-width:860px){
+  .cols{display:grid;grid-template-columns:360px 1fr;gap:12px;align-items:start}
+  .cols>div{min-width:0}
+}
+@media (prefers-reduced-motion:no-preference){
+  .draw{stroke-dasharray:4000;stroke-dashoffset:4000;animation:d .7s ease-out forwards}
+  @keyframes d{to{stroke-dashoffset:0}}
+}
+/* ---------- outcome banner ---------- */
+.outcome{border-radius:3px;padding:15px;border:1px solid;border-left-width:5px}
+.outcome h3{font-family:var(--mono);font-size:16px;letter-spacing:.09em;text-transform:uppercase;
+  margin:0 0 8px;font-weight:700;line-height:1.2}
+.outcome p{margin:0 0 8px;font-size:14px;line-height:1.5}
+.outcome p:last-child{margin:0}
+.outcome b{font-family:var(--mono);font-weight:700}
+.o-pass{border-color:var(--pass);background:rgba(79,199,161,.09)} .o-pass h3{color:var(--pass)}
+.o-warn{border-color:var(--warn);background:rgba(240,169,59,.09)} .o-warn h3{color:var(--warn)}
+.o-fail{border-color:var(--spray);background:rgba(255,62,127,.10)} .o-fail h3{color:var(--spray)}
+.o-fail b{color:var(--spray)} .o-pass b{color:var(--pass)} .o-warn b{color:var(--warn)}
+
+/* ---------- explainers ---------- */
+details.ex{border:1px solid var(--rule);border-radius:2px;margin-bottom:8px;background:var(--board2)}
+details.ex summary{cursor:pointer;padding:11px 12px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--ink);list-style:none;display:flex;justify-content:space-between;
+  gap:10px;align-items:center}
+details.ex summary::-webkit-details-marker{display:none}
+details.ex summary:after{content:"+";color:var(--spray);font-size:16px;line-height:1;flex:0 0 auto}
+details.ex[open] summary:after{content:"–"}
+details.ex[open] summary{border-bottom:1px solid var(--rule)}
+details.ex .body{padding:12px;font-size:13.5px;line-height:1.55;color:var(--ink)}
+details.ex .body p{margin:0 0 10px}
+details.ex .body p:last-child{margin:0}
+details.ex .body .now{color:var(--warn);border-left:2px solid var(--warn);padding-left:9px;margin-top:11px}
+
+/* ---------- print: an A4 drawing sheet for the file ---------- */
+.printonly{display:none}
+@page{size:A4 portrait;margin:11mm}
+@media print{
+  :root{--board:#fff;--board2:#fff;--panel:#fff;--ink:#111;--dim:#555;--rule:#bbb;--rule2:#888;--spray:#A8003C}
+  body{background:#fff;font-size:10.5px;padding:0;background-image:none}
+  .wrap{max-width:none;padding:0}
+  .noprint{display:none!important}
+  .printonly{display:block}
+  .cols{display:block}
+  section.card{break-inside:avoid;border-color:#bbb;margin-bottom:7px;padding:9px}
+  .stage{display:none}
+  h1{font-size:17px}
+  header{padding:0 0 8px}
+  .verdict{background:#fff}
+  .opt,.chk{background:#fff}
+  .outcome{background:#fff;break-inside:avoid}
+  details.ex{background:#fff;break-inside:avoid}
+  details.ex .body{display:block}
+  .vnum{font-size:24px}
+  .pv{break-inside:avoid;margin:0 0 10px}
+  .pv svg{width:100%;height:auto;border:1px solid #999;background:#fff}
+  .pvcap{font-family:var(--mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;
+         color:#333;margin:0 0 4px;display:flex;justify-content:space-between}
+  #printviews{break-before:page}
+  .tb{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;border:1px solid #999;padding:7px;margin:8px 0}
+  .tb div{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#555}
+  .tb b{display:block;font-size:12px;color:#111;letter-spacing:0;text-transform:none;margin-top:2px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Approved Document M · Volume 1 · Dwellings · 2015 ed. inc. 2016 amendments</div>
+  <h1>Approach <em>route</em> calculator</h1>
+  <p class="sub">Rise, distance and category in. Approach type, a design that actually fits, and the clause references out.</p>
+  <div class="tblock noprint">
+    <div><label class="lab" for="site">Site</label><input type="text" id="site" placeholder="Site"></div>
+    <div><label class="lab" for="plot">Plot</label><input type="text" id="plot" placeholder="Plot"></div>
+    <div><label class="lab" for="dat">Date</label><input type="text" id="dat" placeholder="Date"></div>
+  </div>
+  <div id="printhead" class="printonly"></div>
+</header>
+
+<div class="cols">
+<div>
+
+<!-- ============ INPUTS ============ -->
+<section class="card noprint">
+  <div class="cap"><b>Measurements</b><span>mm</span></div>
+
+  <div class="field">
+    <label class="lab">Which door are you getting to</label>
+    <div class="seg" id="door">
+      <button data-d="front" aria-pressed="true">Front door</button>
+      <button data-d="rear" aria-pressed="false">Rear / patio</button>
+    </div>
+    <div class="hint" id="doorHint"></div>
+  </div>
+
+  <div class="field">
+    <label class="lab">Category required</label>
+    <div class="seg" id="cat">
+      <button data-c="1" aria-pressed="true">M4(1)</button>
+      <button data-c="2" aria-pressed="false">M4(2)</button>
+      <button data-c="3" aria-pressed="false">M4(3)</button>
+    </div>
+    <div class="hint" id="catHint"></div>
+  </div>
+
+  <div class="field">
+    <label class="lab" for="rise" id="riseLab">Height difference — entrance FFL to point of access</label>
+    <input type="number" id="rise" value="500" min="0" max="3000" step="5" inputmode="numeric">
+    <input type="range" id="riseR" value="500" min="0" max="3000" step="5" aria-label="Height difference">
+    <div class="hint">Point of access = where a visitor would normally get out of a car. AD M App. A</div>
+  </div>
+
+  <div class="field">
+    <label class="lab" for="dist" id="distLab">Direct distance — threshold to point of access</label>
+    <input type="number" id="dist" value="6000" min="500" max="40000" step="50" inputmode="numeric">
+    <input type="range" id="distR" value="6000" min="500" max="40000" step="50" aria-label="Direct distance">
+    <div class="hint">Straight-line run you have on the plot before the route has to turn.</div>
+  </div>
+
+  <div class="field">
+    <label class="lab" for="leg">Longest straight leg available</label>
+    <input type="number" id="leg" value="6000" min="1200" max="40000" step="50" inputmode="numeric">
+    <div class="hint">Set lower than the direct distance if a wall, drive or boundary cuts the run short.</div>
+  </div>
+
+  <div class="field">
+    <label class="lab" for="across">Width available across the route</label>
+    <input type="number" id="across" value="6000" min="900" max="30000" step="100" inputmode="numeric">
+    <div class="hint">How much frontage the route can spread into if it has to turn back on itself.</div>
+  </div>
+
+  <div class="toggles">
+    <label class="tog"><input type="checkbox" id="drive"><span>Driveway forms part of the route<small>Adds a 900mm allowance to pass a parked car. 1.6d</small></span></label>
+    <label class="tog"><input type="checkbox" id="comm"><span>Communal route (flats)<small>Wider route and, on M4(2), a stepped route alongside any ramp rising 300mm+. 2.8, 2.9c</small></span></label>
+    <label class="tog" id="stepDoorWrap"><input type="checkbox" id="stepDoor"><span>150mm step at the door<small>M4(1) only, where a step in is unavoidable. Takes 150mm off the rise you have to deal with outside. 1.14c</small></span></label>
+  </div>
+</section>
+
+<!-- ============ OUTCOME ============ -->
+<section class="card">
+  <div class="cap"><b>Does it work</b><span id="outCap"></span></div>
+  <div class="outcome o-pass" id="outcome"></div>
+</section>
+
+<!-- ============ VERDICT ============ -->
+<section class="card">
+  <div class="cap"><b>Plot gradient</b><span id="capRef">AD M 1.4</span></div>
+  <div class="verdict" id="verdict"></div>
+  <div class="scale"><svg id="scaleSvg" viewBox="0 0 620 62" preserveAspectRatio="none" aria-label="Gradient scale"></svg></div>
+</section>
+
+</div>
+<div>
+
+<!-- ============ DRAWING ============ -->
+<section class="card">
+  <div class="cap"><b>Drawing</b><span id="scaleTxt"></span></div>
+  <div class="tabs noprint" role="tablist">
+    <button role="tab" aria-selected="true" data-v="sec">Section</button>
+    <button role="tab" aria-selected="false" data-v="iso">3D</button>
+    <button role="tab" aria-selected="false" data-v="plan">Plan</button>
+  </div>
+  <div class="stage"><svg id="dwg" viewBox="0 0 900 460" aria-label="Approach route drawing"></svg></div>
+  <div class="spin noprint" id="spin">
+    <div><label for="yaw">Turn</label><input type="range" id="yaw" min="-180" max="180" value="-32" step="1"></div>
+    <div><label for="pit">Tilt</label><input type="range" id="pit" min="4" max="80" value="26" step="1"></div>
+  </div>
+</section>
+
+<!-- ============ PRINT SHEET: all three views ============ -->
+<section class="card printonly" id="printviews">
+  <div class="cap"><b>Views</b><span id="pvmeta"></span></div>
+  <div class="pv"><div class="pvcap"><span>Section through the approach route</span><span id="pvs1"></span></div><svg id="pSec"></svg></div>
+  <div class="pv"><div class="pvcap"><span>Axonometric</span><span id="pvs2"></span></div><svg id="pIso"></svg></div>
+  <div class="pv"><div class="pvcap"><span>Plan</span><span id="pvs3"></span></div><svg id="pPlan"></svg></div>
+</section>
+
+<!-- ============ DESIGN ============ -->
+<section class="card">
+  <div class="cap"><b>The design that fits</b><span id="fitBadge"></span></div>
+  <div class="sched" id="design"></div>
+</section>
+
+<!-- ============ OPTIONS ============ -->
+<section class="card">
+  <div class="cap"><b>Options when it won't fit</b><span>ranked</span></div>
+  <div id="options"></div>
+</section>
+
+<!-- ============ REQUIREMENTS ============ -->
+<section class="card">
+  <div class="cap"><b>What this approach has to comply with</b><span id="reqCat"></span></div>
+  <ul class="reqs" id="reqs"></ul>
+</section>
+
+<!-- ============ EXPLAINERS ============ -->
+<section class="card">
+  <div class="cap"><b>Why, and when</b><span>tap to open</span></div>
+  <div id="explainers"></div>
+</section>
+
+<!-- ============ AS-BUILT CHECK ============ -->
+<section class="card noprint">
+  <div class="cap"><b>Check what's on the ground</b><span>as-built</span></div>
+  <div class="grid2">
+    <div class="field"><label class="lab" for="abRise">Measured step rise</label><input type="number" id="abRise" value="150" step="1" inputmode="numeric"></div>
+    <div class="field"><label class="lab" for="abGo">Measured going</label><input type="number" id="abGo" value="280" step="1" inputmode="numeric"></div>
+    <div class="field"><label class="lab" for="abW">Clear width of route</label><input type="number" id="abW" value="900" step="10" inputmode="numeric"></div>
+    <div class="field"><label class="lab" for="abX">Cross fall (1 in …)</label><input type="number" id="abX" value="40" step="1" inputmode="numeric"></div>
+    <div class="field"><label class="lab" for="abLand">Shortest landing</label><input type="number" id="abLand" value="1200" step="10" inputmode="numeric"></div>
+    <div class="field"><label class="lab" for="abThr">Threshold upstand</label><input type="number" id="abThr" value="15" step="1" inputmode="numeric"></div>
+  </div>
+  <div id="abOut"></div>
+</section>
+
+<div class="noprint" style="display:flex;gap:8px;margin-bottom:6px;flex-wrap:wrap">
+  <button class="act" id="printBtn">Print / save as PDF</button>
+  <button class="act" id="resetBtn">Reset</button>
+</div>
+<div class="noprint hint" style="margin-bottom:12px">Choose Save as PDF as the printer. The sheet carries the title block,
+the section, the 3D and the plan, all dimensioned, plus the schedule and the clause references.</div>
+
+<footer>
+  Guidance tool, not a determination. Figures come from Approved Document M Volume 1 (2015 edition incorporating 2016 amendments, England). Following the guidance gives a presumption of compliance, not a guarantee — the building control body decides on the particular case, and other ways of complying are open to you. Cross-check level and ramped approaches against Part C requirements C2 and C4 for moisture, and Part K where Part M does not apply (AD M 0.14, 0.15). Every dimension is in millimetres. Works offline; nothing you type leaves the device. To export, use Print and choose Save as PDF — the sheet carries the title block, all three views and the schedule.
+</footer>
+
+</div>
+</div>
+</div>
+
+<script>
+"use strict";
+/* =======================================================================
+   PART M APPROACH ROUTE ENGINE
+   All dimensions in millimetres. Clause refs are AD M Vol 1, 2015 ed.
+   ======================================================================= */
+
+const RULES = {
+  1:{ name:"M4(1) Visitable",
+      note:"Mandatory for every new dwelling unless a planning condition applies M4(2) or M4(3). 0.3",
+      ramp:{steep:12, shallow:20, riseCap:Infinity, landing:1200,
+            widthPriv:900, widthComm:900,
+            len:g => g>=15?10000:(g>=12?5000:null), ref:"1.7"},
+      step:{minR:75, maxR:150, minGo:280, maxGo:Infinity, flightRise:1800, width:900, landing:900, ref:"1.8"},
+      entry:{ramp:1200, step:900, ref:"1.7c, 1.8e"},
+      route:{width:900, crossfall:40, ref:"1.6"},
+      stepFree:false },
+  2:{ name:"M4(2) Accessible & adaptable",
+      note:"Applies only where a planning condition imposes it. Step-free is required — a stepped approach on its own will not do. 2.6, 2.7",
+      ramp:{steep:12, shallow:20, riseCap:500, landing:1200,
+            widthPriv:900, widthComm:1200,
+            len:g => g>=12?Math.min(10000,(Math.floor(g)-10)*1000):null, ref:"2.10, Diagram 2.1"},
+      step:{minR:150, maxR:170, minGo:280, maxGo:425, flightRise:1800, width:900, landing:900, ref:"2.11"},
+      entry:{ramp:1200, step:900, ref:"2.20a — level landing 1200 × 1200"},
+      route:{width:900, crossfall:40, ref:"2.9"},
+      stepFree:true },
+  3:{ name:"M4(3) Wheelchair user",
+      note:"Applies only where a planning condition imposes it. Step-free to every private entrance. Steps can only ever be an additional route. 3.8, 3.11",
+      ramp:{steep:15, shallow:20, riseCap:500, landing:1200,
+            widthPriv:1200, widthComm:1200,
+            len:g => g>=15?Math.min(10000,(Math.floor(g)-10)*1000):null, ref:"3.10, Diagram 3.1"},
+      step:{minR:150, maxR:170, minGo:280, maxGo:425, flightRise:1800, width:900, landing:900, ref:"3.11"},
+      entry:{ramp:1500, step:900, ref:"3.22a — level landing 1500 × 1500"},
+      route:{width:1200, crossfall:40, ref:"3.9"},
+      stepFree:true }
+};
+
+const S = { cat:1, door:"front", rise:500, dist:6000, leg:6000, across:6000, drive:false, comm:false, stepDoor:false, view:"sec", yaw:-32, pit:26 };
+
+const $  = id => document.getElementById(id);
+const mm = v => Math.round(v).toLocaleString("en-GB");
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* ---------- classification of the plot gradient ---------- */
+function classify(rise, dist){
+  if(rise<=0) return {n:Infinity, deg:0, key:"level", label:"Level approach",
+    why:"No height to deal with. Keep the whole route no steeper than 1:60 and it stays a level approach."};
+  const n = dist/rise, deg = Math.atan(rise/dist)*180/Math.PI;
+  let key,label,why;
+  if(n>=60){ key="level"; label="Level approach";
+    why="Shallower than 1:60, so the route can run straight from the point of access to the threshold with no ramp and no steps."; }
+  else if(n>=20){ key="gentle"; label="Gently sloping approach";
+    why="Between 1:60 and 1:20. Run the path straight from the point of access to the threshold at no steeper than 1:20 — no landings needed."; }
+  else if(n>=15){ key="ramp"; label="Ramped approach";
+    why="Steeper than 1:20 but the plot is not steeply sloping, so a ramp with landings is expected. Steps on their own are a hard sell here."; }
+  else { key="steep"; label="Steeply sloping plot";
+    why="Steeper than 1:15, so this counts as a steeply sloping plot and a stepped approach is on the table — but only where step-free genuinely cannot be achieved."; }
+  return {n,deg,key,label,why};
+}
+
+/* ---------- ramp solver ---------- */
+function rampAt(rise, g, R){
+  const maxLen = R.ramp.len(g);
+  if(!maxLen || rise<=0) return null;
+  const run = g*rise;
+  const k = Math.max(1, Math.ceil(run/maxLen), Math.ceil(rise/R.ramp.riseCap));
+  const flightLen = run/k, flightRise = rise/k;
+  const land=R.ramp.landing;
+  return { g, k, run, flightLen, flightRise,
+           landings:k+1, landLen:land,
+           entry: R.entry.ramp,
+           core:  run + (k-1)*land + R.entry.ramp,   // ramp + landings between flights + the one at the door
+           total: run + k*land + R.entry.ramp };     // plus the bottom landing, which is usually the drive
+}
+/* steepest legal ramp = shortest possible run */
+function tightestRamp(rise,R){ return rampAt(rise, R.ramp.steep, R); }
+/* gentlest ramp that still fits the developed length available */
+function comfyRamp(rise, R, available){
+  let best=null;
+  for(let g=R.ramp.shallow; g>=R.ramp.steep; g-=0.25){
+    const d=rampAt(rise,g,R);
+    if(d && d.core<=available){ best=d; break; }
+  }
+  return best;
+}
+
+/* ---------- stepped solver ---------- */
+function steps(rise, R){
+  if(rise<=0) return null;
+  const s=R.step;
+  let N = Math.ceil(rise/s.maxR);
+  if(rise/N < s.minR) N = Math.max(1, Math.floor(rise/s.minR));
+  const r = rise/N;
+  const ok = r>=s.minR-0.5 && r<=s.maxR+0.5;
+  const perFlight = Math.max(1, Math.floor(s.flightRise/r));
+  const f = Math.ceil(N/perFlight);
+  const going = s.minGo;
+  const treads = Math.max(0, N-f);
+  const core = treads*going + (f-1)*s.landing + R.entry.step;  // steps + landings + the one at the door
+  return { N, rise:r, going, flights:f, perFlight, treads, ok,
+           landLen:s.landing, entry:R.entry.step, core, total: core + s.landing,
+           handrail: Math.min(perFlight,N)>=3, single:N===1 };
+}
+
+/* how many legs the route folds into, allowing for the landing each turn costs */
+function legsNeeded(core, legLen, landing){
+  if(core<=legLen) return 1;
+  if(legLen<=landing) return Infinity;        // every turn costs more length than the leg gains back
+  return Math.max(1, Math.ceil((core-landing)/(legLen-landing)));
+}
+/* biggest rise that a given arrangement can deal with in the run available */
+function maxRiseIn(avail, R, mode){
+  let best=0;
+  for(let h=5; h<=3000; h+=5){
+    const d = mode==="steps" ? steps(h,R) : rampAt(h,R.ramp.steep,R);
+    if(d && d.ok!==false && d.core<=avail) best=h; else if(h>150) break;
+  }
+  return best;
+}
+
+/* =======================================================================
+   GEOMETRY  — profile of the designed route, POA at x=0,y=0
+   ======================================================================= */
+function profile(kind, d, R){
+  const pts=[], segs=[]; let x=0,y=0;
+  const push=(x2,y2,type)=>{ segs.push({x0:x,y0:y,x1:x2,y1:y2,type}); x=x2;y=y2; pts.push([x,y]); };
+  pts.push([0,0]);
+  if(!d) return {pts,segs,len:0,rise:0};
+  const entry = d.entry || d.landLen;                     // the landing at the door can be bigger than the rest
+  if(kind==="ramp"){
+    push(d.landLen,0,"landing");                          // bottom landing, normally the drive
+    for(let i=0;i<d.k;i++){
+      push(x+d.flightLen, y+d.flightRise, "flight");
+      push(x+(i===d.k-1?entry:d.landLen), y, "landing");
+    }
+  } else if(kind==="steps"){
+    push(R.step.landing,0,"landing");
+    let done=0;
+    for(let f=0; f<d.flights; f++){
+      const n = Math.min(d.perFlight, d.N-done);
+      for(let i=0;i<n;i++){
+        push(x, y+d.rise, "riser");
+        if(!(i===n-1)) push(x+d.going, y, "tread");
+      }
+      done+=n;
+      push(x + (f===d.flights-1?entry:R.step.landing), y, "landing");
+    }
+  } else { /* straight slope */
+    push(d.run||0, d.rise||0, "flight");
+  }
+  return {pts,segs,len:x,rise:y};
+}
+
+/* fold the route into legs, inserting the landing every change of direction needs */
+function insertTurns(segs, legs, landing){
+  if(legs<2 || !segs.length) return segs;
+  const base=segs[segs.length-1].x1, dev=base+(legs-1)*landing, legLen=dev/legs;
+  const out=[]; let x=0,y=0,left=legs-1;
+  const push=(len,rise,type)=>{ if(len>0.001||type==="riser") out.push({x0:x,y0:y,x1:x+len,y1:y+rise,type}); x+=len; y+=rise; };
+  segs.forEach(s=>{
+    let len=s.x1-s.x0, rise=s.y1-s.y0;
+    while(left>0 && x+len >= (legs-left)*legLen-0.01){
+      const cut=(legs-left)*legLen-x;
+      if(s.type==="flight" && cut>0.01 && cut<len-0.01){
+        push(cut, rise*cut/len, "flight"); rise-=rise*cut/len; len-=cut;
+      }
+      push(landing,0,"landing"); left--;
+    }
+    push(len,rise,s.type);
+  });
+  return out;
+}
+
+/* =======================================================================
+   DRAWING
+   ======================================================================= */
+const NS="http://www.w3.org/2000/svg";
+let PRINT=false;                                  // flipped by beforeprint so the sheet prints black on white
+const PAL={
+  screen:{bg:"#232B27",ink:"#EAE7DE",dim:"#98A29B",rule:"#4A554E",hatch:"#38423C",fill:"#2A332E",
+    spray:"#FF3E7F",pass:"#4FC7A1",warn:"#F0A93B",
+    iso:{top:"#D9D5C9",land:"#F0EDE4",riser:"#8E9992",side:"#4C5852",side2:"#3A443E",wall:"#39443D",edge:"#1B211E"}},
+  print:{bg:"#FFFFFF",ink:"#111111",dim:"#3F3F3F",rule:"#8A8A8A",hatch:"#C9C9C9",fill:"#F3F3F1",
+    spray:"#A8003C",pass:"#0A6B4F",warn:"#8A5A00",
+    iso:{top:"#E7E5DD",land:"#FFFFFF",riser:"#C3C8C4",side:"#9BA49E",side2:"#828B85",wall:"#E6E9E6",edge:"#2B2B2B"}}
+};
+const C=()=>PRINT?PAL.print:PAL.screen;
+
+function el(tag,attrs,parent){
+  const n=document.createElementNS(NS,tag);
+  for(const k in attrs) n.setAttribute(k,attrs[k]);
+  if(parent) parent.appendChild(n); return n;
+}
+function txt(p,x,y,s,o={}){
+  const size=o.size||10, anchor=o.anchor||"start";
+  const ls=parseFloat(o.ls||"0.06")*size;              // letter-spacing in px
+  const base={x,y,"font-family":"ui-monospace,monospace","font-size":size,
+    "letter-spacing":o.ls||"0.06em","text-anchor":anchor};
+  if(o.halo){                                          // knock the label out of the linework behind it
+    const wpx=String(s).length*(size*0.61+ls);
+    const dx=anchor==="middle"?-wpx/2:anchor==="end"?-wpx:0;
+    const r={x:x+dx-2.5,y:y-size*0.84,width:wpx+5,height:size*1.14,fill:C().bg};
+    if(o.extra&&o.extra.transform) r.transform=o.extra.transform;
+    el("rect",r,p);
+  }
+  const t=el("text",Object.assign({},base,{fill:o.fill||C().dim},o.extra||{}),p);
+  t.textContent=s; return t;
+}
+const tickV=(p,x,y,c,h=4)=>el("line",{x1:x,y1:y-h,x2:x,y2:y+h,stroke:c,"stroke-width":.8},p);
+const tickH=(p,x,y,c,h=4)=>el("line",{x1:x-h,y1:y,x2:x+h,y2:y,stroke:c,"stroke-width":.8},p);
+
+function dimH(p,x1,x2,y,label,c,o={}){
+  el("line",{x1,y1:y,x2,y2:y,stroke:c,"stroke-width":.8},p);
+  tickV(p,x1,y,c); tickV(p,x2,y,c);
+  txt(p,(x1+x2)/2,y-6,label,{anchor:"middle",fill:c,size:o.size||9.5,halo:true});
+}
+function dimV(p,y1,y2,x,label,c,o={}){
+  el("line",{x1:x,y1,x2:x,y2,stroke:c,"stroke-width":.8},p);
+  tickH(p,x,y1,c); tickH(p,x,y2,c);
+  const ym=(y1+y2)/2, lx=x-5;
+  txt(p,lx,ym,label,{anchor:"middle",fill:c,size:o.size||9.5,halo:true,
+    extra:{transform:`rotate(-90 ${lx} ${ym})`}});
+}
+
+/* group consecutive equal elements so stairs read "12 × 280 = 3,360" like a real drawing */
+function xRuns(segs){
+  const out=[];
+  segs.forEach(s=>{
+    const len=s.x1-s.x0; if(len<=0.01) return;
+    const L=out[out.length-1];
+    if(L && L.type===s.type && Math.abs(L.len-len)<0.5 && Math.abs(L.x1-s.x0)<0.5){ L.n++; L.x1=s.x1; }
+    else out.push({type:s.type,len,n:1,x0:s.x0,x1:s.x1});
+  });
+  return out;
+}
+function yRuns(segs){
+  const out=[];
+  segs.forEach(s=>{
+    const r=s.y1-s.y0; if(r<=0.01) return;
+    const L=out[out.length-1];
+    if(L && Math.abs(L.r-r)<0.5 && Math.abs(L.y1-s.y0)<0.5){ L.n++; L.y1=s.y1; }
+    else out.push({type:s.type,r,n:1,y0:s.y0,y1:s.y1});
+  });
+  return out;
+}
+const runLabel=(n,v)=> n>1 ? `${n} × ${mm(v)} = ${mm(n*v)}` : mm(v);
+
+function chainH(p,runs,y,X,c,perMin=36){
+  runs.forEach(r=>{
+    el("line",{x1:X(r.x0),y1:y,x2:X(r.x1),y2:y,stroke:c,"stroke-width":.8},p);
+    for(let i=0;i<=r.n;i++) tickV(p,X(r.x0+r.len*i),y,c,3.5);
+    const per=(X(r.x1)-X(r.x0))/r.n;
+    if(per>=perMin){
+      for(let i=0;i<r.n;i++) txt(p,X(r.x0+r.len*(i+0.5)),y-6,mm(r.len),{anchor:"middle",size:9,fill:c,halo:true});
+    } else if(X(r.x1)-X(r.x0)>34){
+      txt(p,(X(r.x0)+X(r.x1))/2,y-6,runLabel(r.n,r.len),{anchor:"middle",size:9,fill:c,halo:true});
+    }
+  });
+}
+function chainV(p,runs,x,Y,c,perMin=26){
+  runs.forEach(r=>{
+    el("line",{x1:x,y1:Y(r.y0),x2:x,y2:Y(r.y1),stroke:c,"stroke-width":.8},p);
+    for(let i=0;i<=r.n;i++) tickH(p,x,Y(r.y0+r.r*i),c,3.5);
+    const per=Math.abs(Y(r.y0)-Y(r.y1))/r.n, lx=x-5;
+    if(per>=perMin){
+      for(let i=0;i<r.n;i++){
+        const ym=Y(r.y0+r.r*(i+0.5));
+        txt(p,lx,ym,mm(r.r),{anchor:"middle",size:9,fill:c,halo:true,extra:{transform:`rotate(-90 ${lx} ${ym})`}});
+      }
+    } else {
+      const ym=(Y(r.y0)+Y(r.y1))/2;
+      txt(p,lx,ym,runLabel(r.n,r.r),{anchor:"middle",size:9,fill:c,halo:true,extra:{transform:`rotate(-90 ${lx} ${ym})`}});
+    }
+  });
+}
+function scaleBar(p,x,y,k,c){
+  const L=1000*k;
+  el("rect",{x,y:y-4,width:L/2,height:4,fill:c},p);
+  el("rect",{x:x+L/2,y:y-4,width:L/2,height:4,fill:"none",stroke:c,"stroke-width":.8},p);
+  txt(p,x,y+11,"0",{size:8,fill:c}); txt(p,x+L,y+11,"1m",{anchor:"middle",size:8,fill:c});
+}
+function levelTag(p,x,y,v,c){
+  el("path",{d:`M ${x} ${y} l 5 -6 l -10 0 Z`,fill:"none",stroke:c,"stroke-width":.9},p);
+  txt(p,x+8,y-2,(v>=0?"+":"")+mm(v),{size:8.5,fill:c,halo:true});
+}
+
+/* ---------- section ---------- */
+function drawSection(svg, geo, meta){
+  const c=C(), W=900, m={l:76,r:132,t:62,b:112};
+  const gw=W-m.l-m.r;
+  const poaX=(meta.legs||1)>1 ? geo.len-meta.dist : 0;   // straight routes now start at the point of access
+  const xMin=Math.min(0,poaX), span=Math.max(geo.len-xMin,1);
+  let k=gw/span;                                   // true scale, no vertical exaggeration
+  const headroom=132, maxDraw=300;
+  if(geo.rise*k+headroom>maxDraw) k=(maxDraw-headroom)/Math.max(geo.rise,1);
+  const H=Math.round(m.t+Math.max(geo.rise*k+headroom,152)+m.b);
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const X=v=>m.l+(v-xMin)*k, Y=v=>H-m.b-v*k;
+  const earth=Math.max(geo.rise*0.16,220);
+  const folded=(meta.legs||1)>1;                   // a folded route is drawn developed, so plan lengths do not apply
+  meta.scale=k;
+
+  const defs=el("defs",{},svg);
+  const hid="hatch_"+(svg.id||"x")+(PRINT?"p":"s");
+  const pat=el("pattern",{id:hid,width:8,height:8,patternUnits:"userSpaceOnUse",
+    patternTransform:"rotate(45)"},defs);
+  el("line",{x1:0,y1:0,x2:0,y2:8,stroke:c.hatch,"stroke-width":1.1},pat);
+
+  // datum
+  el("line",{x1:m.l-40,y1:Y(0),x2:W-m.r+40,y2:Y(0),stroke:c.rule,"stroke-width":1,"stroke-dasharray":"14 4 2 4"},svg);
+  txt(svg,m.l-40,Y(0)+15,"DATUM 0.000 — POINT OF ACCESS",{size:8.5,fill:c.dim});
+
+  // straight line from the point of access to the threshold, at its true gradient
+  const over=Math.max(0, meta.core-meta.dist);
+  if(meta.dist>0 && geo.rise>0 && !folded && !meta.impossible){
+    el("line",{x1:X(poaX),y1:Y(0),x2:X(geo.len),y2:Y(geo.rise),stroke:c.spray,"stroke-width":1,
+      "stroke-dasharray":"5 4",opacity:.85},svg);
+    txt(svg,X(poaX+meta.dist*0.07),Y(geo.rise*0.07)-9,
+      "1:"+(meta.dist/geo.rise).toFixed(1)+" straight line to the threshold",{size:9,fill:c.spray,halo:true});
+  }
+  // made ground and route profile
+  let dpath=`M ${X(0)} ${Y(0)} `;
+  geo.segs.forEach(s=>{ dpath+=`L ${X(s.x1)} ${Y(s.y1)} `; });
+  el("path",{d:dpath+`L ${X(geo.len)} ${Y(-earth)} L ${X(0)} ${Y(-earth)} Z`,
+    fill:`url(#${hid})`,stroke:"none",opacity:.9},svg);
+  el("path",{d:dpath,fill:"none",stroke:c.ink,"stroke-width":2.4,"stroke-linejoin":"round",class:"draw"},svg);
+
+  // dwelling and car
+  const wx=X(geo.len), wy=Y(geo.rise);
+  el("rect",{x:wx,y:wy-112,width:26,height:112,fill:c.fill,stroke:c.ink,"stroke-width":1.6},svg);
+  el("rect",{x:wx+4,y:wy-92,width:18,height:92,fill:"none",stroke:c.dim,"stroke-width":1},svg);
+  el("line",{x1:wx-16,y1:wy,x2:wx+40,y2:wy,stroke:c.ink,"stroke-width":1.4},svg);
+  txt(svg,wx+32,wy-96,"FFL "+mm(geo.rise),{size:9.5,fill:c.ink,halo:true});
+  if(poaX<=1){                                      // only draw the car where there is clear ground for it
+    el("rect",{x:X(poaX)-42,y:Y(0)-26,width:34,height:16,rx:4,fill:"none",stroke:c.dim,"stroke-width":1.2},svg);
+    el("circle",{cx:X(poaX)-34,cy:Y(0)-9,r:3.4,fill:"none",stroke:c.dim},svg);
+    el("circle",{cx:X(poaX)-16,cy:Y(0)-9,r:3.4,fill:"none",stroke:c.dim},svg);
+    txt(svg,X(poaX)-46,Y(0)-32,"POA",{size:9});
+  }
+
+  // every element dimensioned: goings, landings and flight lengths along the bottom
+  const xr=xRuns(geo.segs), yr=yRuns(geo.segs);
+  const oneX=xr.length===1&&xr[0].n===1, oneY=yr.length===1&&yr[0].n===1;   // no point dimensioning it twice
+  if(!oneX) chainH(svg,xr,H-m.b+40,X,c.dim);
+  dimH(svg,X(0),X(geo.len),H-m.b+72,
+    folded? mm(geo.len)+" developed length" : mm(geo.len)+" point of access to door", c.ink);
+
+  if(folded){
+    const f0=geo.segs[0], bottom=(f0&&f0.type==="landing"&&f0.x0<0.01)?f0.x1:0;
+    txt(svg,m.l,H-m.b+100,
+      `shown developed — folded into ${meta.legs} legs on plan, each about ${mm((geo.len-bottom)/meta.legs)}`,
+      {size:9.5,fill:c.spray});
+  }
+  // risings up the right
+  if(!oneY) chainV(svg,yr,W-m.r+40,Y,c.dim);
+  dimV(svg,Y(0),Y(geo.rise),W-m.r+86,mm(geo.rise)+" total rise",c.ink);
+
+  // gradients on the flights, level tags on the landings
+  let run=0;
+  geo.segs.forEach(s=>{
+    if(s.type==="flight"){
+      const g=(s.x1-s.x0)/Math.max(s.y1-s.y0,0.0001);
+      if((s.x1-s.x0)*k>44) txt(svg,(X(s.x0)+X(s.x1))/2,(Y(s.y0)+Y(s.y1))/2-10,"1:"+g.toFixed(1),
+        {anchor:"middle",fill:c.pass,size:11,halo:true,extra:{"font-weight":700}});
+    }
+    if(s.type==="landing") levelTag(svg,X(s.x0)+6,Y(s.y0)-3,s.y0,c.dim);
+  });
+
+  if(meta.impossible){
+    txt(svg,W/2,m.t-30,"NOT POSSIBLE WITH THESE MEASUREMENTS",
+      {anchor:"middle",size:15,fill:c.spray,halo:true,ls:"0.1em",extra:{"font-weight":700}});
+    txt(svg,W/2,m.t-13,`the shortest compliant arrangement needs ${mm(meta.need)} from the point of access to the door`,
+      {anchor:"middle",size:10.5,fill:c.spray,halo:true});
+  }
+  const note=meta.impossible ? "" : meta.stepInfo
+    ? `${meta.stepInfo.N} risers @ ${Math.round(meta.stepInfo.rise)} rise × ${meta.stepInfo.going} going · ${meta.stepInfo.flights} flight${meta.stepInfo.flights>1?"s":""}${(meta.legs||1)>1?` + ${meta.legs-1} turning landing${meta.legs>2?"s":""}`:""}`
+    : (meta.design&&meta.design.k ? (()=>{const d=meta.design;
+        const land = d.entry===d.landLen
+          ? `${d.landings} landings @ ${mm(d.landLen)}`
+          : `${d.landings-1} @ ${mm(d.landLen)} + ${mm(d.entry)} at the door`;
+        const turns=(meta.legs||1)>1?` + ${meta.legs-1} turning landing${meta.legs>2?"s":""}`:"";
+        return `${d.k} ramp flight${d.k>1?"s":""} @ 1:${d.g.toFixed(2)} · ${land}${turns}`;})() : "");
+  if(note) txt(svg,m.l,m.t-10,note,{size:11,fill:c.ink});
+  scaleBar(svg,m.l,H-12,k,c.dim);
+}
+
+/* ---------- 3D ---------- */
+function project(p,yaw,pit){
+  const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit);
+  const x=p[0]*cy-p[2]*sy, z=p[0]*sy+p[2]*cy;
+  return {x, y:-p[1]*cp+z*sp, d:p[1]*sp+z*cp};
+}
+function drawIso(svg, geo, meta){
+  const c=C(), W=900,H=470; svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const yaw=S.yaw*Math.PI/180, pit=S.pit*Math.PI/180, w=meta.width;
+  const faces=[];
+  const quad=(a,b,d,e,shade)=>faces.push({p:[a,b,d,e],shade});
+  const th=Math.max(meta.rise*0.08,140);
+
+  geo.segs.forEach(s=>{
+    if(s.type==="riser") quad([s.x0,s.y0,0],[s.x0,s.y1,0],[s.x0,s.y1,w],[s.x0,s.y0,w],"riser");
+    else{
+      quad([s.x0,s.y0,0],[s.x1,s.y1,0],[s.x1,s.y1,w],[s.x0,s.y0,w], s.type==="landing"?"land":"top");
+      quad([s.x0,s.y0,0],[s.x1,s.y1,0],[s.x1,s.y1-th,0],[s.x0,s.y0-th,0],"side");
+      quad([s.x0,s.y0,w],[s.x1,s.y1,w],[s.x1,s.y1-th,w],[s.x0,s.y0-th,w],"side2");
+    }
+  });
+  quad([geo.len,geo.rise,0],[geo.len,geo.rise+1600,0],[geo.len,geo.rise+1600,w],[geo.len,geo.rise,w],"wall");
+
+  const pts=[]; faces.forEach(f=>f.p.forEach(p=>pts.push(project(p,yaw,pit))));
+  [[0,0,-1400],[geo.len,geo.rise,w+1400],[0,geo.rise+1600,0]].forEach(p=>pts.push(project(p,yaw,pit)));
+  const xs=pts.map(p=>p.x), ys=pts.map(p=>p.y);
+  const minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
+  const k=Math.min((W-120)/Math.max(maxx-minx,1),(H-104)/Math.max(maxy-miny,1));
+  const ox=(W-(maxx-minx)*k)/2-minx*k, oy=(H-(maxy-miny)*k)/2-miny*k+8;
+  const sp=p=>{const q=project(p,yaw,pit); return {x:q.x*k+ox, y:q.y*k+oy, d:q.d};};
+
+  faces.forEach(f=>{
+    const pr=f.p.map(sp);
+    f.depth=pr.reduce((a,q)=>a+q.d,0)/4;
+    f.d="M "+pr.map(q=>`${q.x.toFixed(1)} ${q.y.toFixed(1)}`).join(" L ")+" Z";
+  });
+  faces.sort((a,b)=>a.depth-b.depth);
+  faces.forEach(f=>el("path",{d:f.d,fill:c.iso[f.shade],stroke:c.iso.edge,"stroke-width":.9,
+    "stroke-linejoin":"round"},svg));
+
+  /* dimensions, drawn over the solid */
+  const dim3=(a,b,off,label,col,size)=>{
+    const A=sp(a),B=sp(b), dx=B.x-A.x, dy=B.y-A.y, L=Math.hypot(dx,dy)||1;
+    const nx=-dy/L*off, ny=dx/L*off;
+    const P1={x:A.x+nx,y:A.y+ny}, P2={x:B.x+nx,y:B.y+ny};
+    el("line",{x1:A.x,y1:A.y,x2:P1.x,y2:P1.y,stroke:col,"stroke-width":.6,opacity:.7},svg);
+    el("line",{x1:B.x,y1:B.y,x2:P2.x,y2:P2.y,stroke:col,"stroke-width":.6,opacity:.7},svg);
+    el("line",{x1:P1.x,y1:P1.y,x2:P2.x,y2:P2.y,stroke:col,"stroke-width":.9},svg);
+    [[P1,-1],[P2,1]].forEach(([P])=>el("line",{x1:P.x-nx*0.12-dx/L*0,y1:P.y-ny*0.12,
+      x2:P.x+nx*0.12,y2:P.y+ny*0.12,stroke:col,"stroke-width":.9},svg));
+    const ang=Math.atan2(dy,dx)*180/Math.PI, flip=Math.abs(ang)>90;
+    const mx=(P1.x+P2.x)/2, my=(P1.y+P2.y)/2;
+    txt(svg,mx,my-4,label,{anchor:"middle",size:size||9,fill:col,halo:true,
+      extra:{transform:`rotate(${flip?ang+180:ang} ${mx} ${my})`}});
+  };
+  dim3([0,0,0],[0,0,w],-46,mm(w)+" clear",c.ink);
+  dim3([0,-th,0],[geo.len,-th,0],56,mm(geo.len)+((meta.legs||1)>1?" developed length":" total length"),c.ink);
+  dim3([geo.len,0,w],[geo.len,geo.rise,w],-34,mm(geo.rise)+" rise",c.ink);
+
+  // every element labelled on the near edge
+  geo.segs.forEach(s=>{
+    if(s.type==="riser"){
+      const a=sp([s.x0,s.y0,0]), b=sp([s.x0,s.y1,0]);
+      if(Math.hypot(b.x-a.x,b.y-a.y)>13) txt(svg,(a.x+b.x)/2-13,(a.y+b.y)/2+3,mm(s.y1-s.y0),
+        {anchor:"end",size:8.5,fill:c.ink,halo:true});
+    } else if(s.x1-s.x0>1){
+      const a=sp([s.x0,s.y0,w/2]), b=sp([s.x1,s.y1,w/2]);
+      if(Math.hypot(b.x-a.x,b.y-a.y)>23){
+        const g=s.type==="flight"?" @ 1:"+((s.x1-s.x0)/Math.max(s.y1-s.y0,0.0001)).toFixed(1):"";
+        txt(svg,(a.x+b.x)/2,(a.y+b.y)/2+3,mm(s.x1-s.x0)+g,
+          {anchor:"middle",size:8.5,fill:s.type==="landing"?c.ink:c.pass,halo:true});
+      }
+    }
+  });
+  txt(svg,16,22,`Axonometric — ${mm(w)} wide, rising ${mm(geo.rise)}`,{size:11,fill:c.ink});
+  if(meta.impossible){
+    txt(svg,W/2,40,"NOT POSSIBLE WITH THESE MEASUREMENTS",
+      {anchor:"middle",size:14,fill:c.spray,halo:true,ls:"0.1em",extra:{"font-weight":700}});
+    txt(svg,W/2,57,`existing levels shown · a compliant route needs ${mm(meta.need)} from the point of access`,
+      {anchor:"middle",size:10,fill:c.spray,halo:true});
+  }
+  if(!PRINT) txt(svg,16,H-12,"Turn and tilt with the sliders.",{size:9.5});
+}
+
+/* ---------- plan ---------- */
+function drawPlan(svg, geo, meta){
+  const c=C(), W=900,H=470; svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const legs=meta.legs||1, w=meta.width, turn=meta.landing;
+  // the bottom landing sits on the drive at the point of access, so the plan shows the route from there to the door
+  const off=0;                                       // the route already starts at the point of access
+  const segs=geo.segs.filter(s=>s.x1>off+0.01||s.x1-s.x0<0.01&&s.x0>off)
+                     .map(s=>({...s,x0:Math.max(0,s.x0-off),x1:Math.max(0,s.x1-off)}));
+  const routeLen=segs.length?segs[segs.length-1].x1:0;
+  const legLen=routeLen/legs, across=legs*w;
+  const m={l:108,r:80,t:60,b:116};
+  const k=Math.min((W-m.l-m.r)/Math.max(legLen,1),(H-m.t-m.b)/Math.max(across,1));
+  const X=v=>m.l+v*k, Y=v=>m.t+v*k;
+  const leg=i=>({y0:i*w, ltr:i%2===0, from:i*legLen, to:(i+1)*legLen});
+
+  // solids and turning landings first, so nothing overdraws the dimensions
+  for(let i=0;i<legs;i++){
+    const {y0}=leg(i);
+    el("rect",{x:X(0),y:Y(y0),width:legLen*k,height:w*k,fill:c.fill,stroke:c.ink,"stroke-width":1.6},svg);
+  }
+  for(let i=0;i<legs-1;i++){                             // turning landings sit across two legs
+    const {y0,ltr}=leg(i), tx=ltr?X(legLen)-turn*k:X(0);
+    el("rect",{x:tx,y:Y(y0),width:turn*k,height:2*w*k,fill:PRINT?"#F7DCE6":"#3A2530"},svg);
+    el("rect",{x:tx,y:Y(y0),width:turn*k,height:2*w*k,fill:"none",stroke:c.spray,"stroke-width":1.3,
+      "stroke-dasharray":"5 4"},svg);
+    txt(svg,tx+turn*k/2,Y(y0+w)+40,mm(turn)+" turning landing",{anchor:"middle",size:9,fill:c.spray,halo:true});
+  }
+
+  for(let i=0;i<legs;i++){
+    const {y0,ltr,from,to}=leg(i);
+    const local=[];
+    segs.forEach(s=>{
+      const a=Math.max(s.x0,from), b=Math.min(s.x1,to);
+      if(s.x1-s.x0<=0.01 && s.x0>from && s.x0<to){        // riser, drawn as a nosing line
+        const nx=X(ltr?s.x0-from:to-s.x0);
+        el("line",{x1:nx,y1:Y(y0),x2:nx,y2:Y(y0+w),stroke:c.ink,"stroke-width":1.1},svg);
+      }
+      const straddles = s.type==="landing" && ((s.x0<to-0.01&&s.x1>to+0.01)||(s.x0<from-0.01&&s.x1>from+0.01));
+      if(b-a>0.01 && !straddles)                          // the turning landing is the corner block, dimensioned there
+        local.push({type:s.type,x0:(ltr?a-from:to-b),x1:(ltr?b-from:to-a)});
+    });
+    local.sort((p,q)=>p.x0-q.x0);
+    chainH(svg,xRuns(local),Y(y0+w)-11,X,c.dim,34);       // goings and landings, inside the leg
+    if(!meta.impossible){                            // no route arrow where there is no route
+      const ax0=ltr?X(0)+26:X(legLen)-26, ax1=ltr?X(legLen)-26:X(0)+26, ay=Y(y0+w/2)-4;
+      el("line",{x1:ax0,y1:ay,x2:ax1,y2:ay,stroke:c.pass,"stroke-width":1.2,"stroke-dasharray":"7 5"},svg);
+      el("path",{d:`M ${ax1} ${ay} l ${ltr?-11:11} -5.5 l 0 11 Z`,fill:c.pass},svg);
+    }
+    txt(svg,ltr?X(0)+8:X(legLen)-8,Y(y0)+14, meta.impossible?"ground available":`leg ${i+1}`,
+      {size:9.5,fill:c.ink,halo:true,anchor:ltr?"start":"end"});
+    dimV(svg,Y(y0),Y(y0+w),X(0)-16,i===0?mm(w)+" clear width":mm(w),c.dim);
+    if(meta.drive && i===0){                              // the 900 to pass a parked car sits inside the width
+      const dy=Y(y0+w-900);
+      el("line",{x1:X(0),y1:dy,x2:X(legLen),y2:dy,stroke:c.warn,"stroke-width":1.2,"stroke-dasharray":"6 5"},svg);
+      txt(svg,X(0)+10,dy+14,"900 to pass a parked car where the drive forms the route. 1.6d",
+        {size:9,fill:c.warn,halo:true});
+    }
+  }
+
+  txt(svg,X(0)+2,Y(0)-9,"POA",{size:10,fill:c.dim});
+  el("line",{x1:X(0)-6,y1:Y(0),x2:X(0)-6,y2:Y(w),stroke:c.dim,"stroke-width":2},svg);
+  const fin=(legs-1)%2===0, fx=fin?X(legLen)+6:X(0)-6, fy=(legs-1)*w;
+  el("line",{x1:fx,y1:Y(fy),x2:fx,y2:Y(fy+w),stroke:c.ink,"stroke-width":4},svg);
+  txt(svg,fx+(fin?10:-10),Y(fy+w/2)+4,"DOOR",{anchor:fin?"start":"end",size:10,fill:c.ink,halo:true});
+
+  dimH(svg,X(0),X(legLen),Y(across)+34,legs>1?`each leg ${mm(legLen)}`:`${mm(legLen)} point of access to door`,c.ink);
+  if(meta.impossible){
+    txt(svg,W/2,26,"NOT POSSIBLE WITH THESE MEASUREMENTS",
+      {anchor:"middle",size:14,fill:c.spray,halo:true,ls:"0.1em",extra:{"font-weight":700}});
+    txt(svg,W/2,43,`the ground you have, ${mm(meta.dist)} × ${mm(w)} — a compliant route needs ${mm(meta.need)} of length`,
+      {anchor:"middle",size:10,fill:c.spray,halo:true});
+  }
+
+  if(legs>1){
+    dimV(svg,Y(0),Y(across),m.l-64,mm(across)+" footprint across",c.ink);
+    dimH(svg,X(0),X(legLen),Y(across)+62,`${mm(routeLen)} from the POA to the door over ${legs} legs`,c.dim);
+  }
+  const note = meta.impossible
+    ? `existing levels only. Nothing compliant fits in ${mm(meta.dist)}.`
+    : legs>1
+    ? `${legs} legs, ${legs-1} turning landing${legs>2?"s":""} of ${mm(turn)} — a landing is required at every change of direction. ${meta.landRef}`
+    : (meta.stepInfo ? `${meta.stepInfo.N} risers @ ${Math.round(meta.stepInfo.rise)} rise × ${meta.stepInfo.going} going, ${mm(w)} clear width`
+                     : `${mm(w)} clear width, cross fall no more than 1:40`);
+  txt(svg,m.l-64,H-16,note,{size:10,fill:c.dim});
+  scaleBar(svg,W-m.r-1000*k,H-16,k,c.dim);
+}
+
+/* =======================================================================
+   RENDER
+   ======================================================================= */
+function render(){
+  const R=RULES[S.cat];
+  const effRise = Math.max(0, S.rise - (S.cat===1 && S.stepDoor ? 150 : 0));
+  const cls = classify(effRise, S.dist);
+  const width = (S.comm? R.ramp.widthComm : R.ramp.widthPriv) + (S.drive?900:0);
+
+  /* --- verdict --- */
+  const v=$("verdict");
+  v.style.borderLeftColor = cls.key==="steep" ? "var(--spray)" : cls.key==="ramp" ? "var(--warn)" : "var(--pass)";
+  v.innerHTML =
+    `<div class="vnums">
+       <div class="vnum"><small>GRADIENT</small>${effRise<=0?"—":"1:"+cls.n.toFixed(2)}</div>
+       <div class="vnum"><small>ANGLE</small>${cls.deg.toFixed(3)}&deg;</div>
+       <div class="vnum"><small>RISE</small>${mm(effRise)}</div>
+     </div>
+     <div class="vtype">${cls.label}</div>
+     <div class="vwhy">${cls.why}</div>
+     <div class="ref" style="margin-top:8px">AD M App. A key terms · level 1:60 · gently sloping 1:60–1:20 · ramped 1:20–1:12 · steeply sloping plot steeper than 1:15</div>
+     ${S.cat===1&&S.stepDoor?`<div class="ref" style="margin-top:6px;color:var(--warn)">150mm step at the door taken off — outside rise now ${mm(effRise)} of ${mm(S.rise)}. 1.14c</div>`:""}`;
+
+  drawScale(cls);
+
+  /* --- pick the design --- */
+  const availDirect = Math.min(S.dist, S.leg);
+  const doorStep = S.cat===1 && S.rise>0 && S.rise<=150 && S.dist/S.rise < 20;
+        // M4(1) allows up to a 150 step at the threshold where a step in is unavoidable (1.14c).
+        // Only offered where the run is too short to grade the rise out at 1:20 or shallower.
+  const tight = tightestRamp(effRise,R);
+  const comfy = comfyRamp(effRise,R,availDirect);
+  const st = steps(effRise,R);
+  const routeW = S.comm?R.ramp.widthComm:R.ramp.widthPriv;
+  const maxLegs = Math.max(1, Math.floor(S.across/routeW));
+  const rampLegs = tight? legsNeeded(tight.core, availDirect, R.ramp.landing) : 99;
+  const stepLegs = (st&&st.ok)? legsNeeded(st.core, availDirect, R.step.landing) : 99;
+  const stepsAllowed = S.cat===1 && cls.key==="steep" && st && st.ok;
+
+  const entryLevel = S.cat===1?0:R.entry.ramp;                 // 2.20a 1200 × 1200, 3.22a 1500 × 1500
+  const slopeNeed = effRise<=0? 0 : 20*effRise + entryLevel;   // 1:20 is the steepest a route can be without becoming a ramp
+  const slopeRun = Math.max(0, availDirect-entryLevel);
+  const slopeGrad = effRise>0? slopeRun/effRise : Infinity;
+
+  let kind, d, legs=1, feasible=true, need=0, foldLegs=1, landCount=1;
+  if(effRise<=0 || slopeNeed<=availDirect){
+    kind="slope"; d={run:slopeRun, rise:effRise, grad:slopeGrad, entry:entryLevel}; need=slopeNeed||availDirect;
+  } else if(comfy){
+    kind="ramp"; d=comfy; need=comfy.core;               // step-free wherever it can be achieved
+  } else if(doorStep){
+    kind="doorstep"; d={rise:S.rise}; need=0;            // a step in is unavoidable, and 150 covers it
+  } else if(stepsAllowed && st.core<=availDirect){
+    kind="steps"; d=st; need=st.core;
+  } else {                                                     // straight will not do it — try folding it
+    const useSteps = stepsAllowed && stepLegs<=rampLegs;
+    kind = useSteps?"steps":"ramp";
+    d = useSteps?st:tight;
+    const land = useSteps?R.step.landing:R.ramp.landing;
+    landCount = useSteps? d.flights+1 : d.k+1;                 // a route can only turn on a landing
+    foldLegs = useSteps?stepLegs:rampLegs;
+    feasible = foldLegs<=maxLegs && foldLegs<=landCount && foldLegs<=6;
+    if(feasible){ legs=foldLegs; need = d.core + (legs-1)*land; }
+    else { legs=1; need = d.core; }                            // show the straight minimum and how far short it is
+  }
+  /* --- geometry: every view runs from the point of access to the door --- */
+  const land0 = kind==="steps"?R.step.landing:R.ramp.landing;
+  const close = g=>({segs:g.segs, len:g.segs.length?g.segs[g.segs.length-1].x1:0,
+                                  rise:g.segs.length?g.segs[g.segs.length-1].y1:0});
+  let geo;
+  if(!feasible){                               // nothing compliant fits, so draw the bare levels
+    geo = {segs:[{x0:0,y0:0,x1:availDirect,y1:effRise,type:"flight"}], len:availDirect, rise:effRise};
+  } else if(kind==="doorstep"){
+    geo = close({segs:[{x0:0,y0:0,x1:availDirect,y1:0,type:"approach"},
+                       {x0:availDirect,y0:0,x1:availDirect,y1:S.rise,type:"riser"}]});
+  } else if(kind==="slope"){
+    const segs=[{x0:0,y0:0,x1:Math.max(d.run,1),y1:effRise,type:"flight"}];
+    if(d.entry>0) segs.push({x0:d.run,y0:effRise,x1:d.run+d.entry,y1:effRise,type:"landing"});
+    geo = close({segs});
+  } else {
+    geo = profile(kind, d, R);
+    const f0=geo.segs[0];                      // the landing at the foot is the drive, so it is not drawn
+    if(f0 && f0.type==="landing" && f0.x0<0.01){
+      const b=f0.x1;
+      geo = close({segs: geo.segs.slice(1).map(o=>({...o, x0:o.x0-b, x1:o.x1-b}))});
+    }
+    if(legs>1) geo = close({segs: insertTurns(geo.segs, legs, land0)});
+    else {
+      const lead = availDirect - need;         // level ground between the point of access and the first riser
+      if(lead>0.5) geo = close({segs:[{x0:0,y0:0,x1:lead,y1:0,type:"approach"}]
+        .concat(geo.segs.map(o=>({...o, x0:o.x0+lead, x1:o.x1+lead})))});
+    }
+  }
+  const short = Math.max(0, need - availDirect*(legs>1?legs:1));
+  const meta={ width, dist:availDirect, rise:effRise, legs, landing:kind==="steps"?R.step.landing:R.ramp.landing,
+               core: legs>1? availDirect : need, shortBy: short,
+               landRef: kind==="steps"?R.step.ref:R.ramp.ref, drive:S.drive,
+               impossible: !feasible, need,
+               stepInfo: kind==="steps"?d:null, kind, design:d, feasible };
+
+  /* --- drawing --- */
+  const svg=$("dwg"); svg.innerHTML="";
+  $("spin").className = "spin noprint"+(S.view==="iso"?" on":"");
+  if(S.view==="sec") drawSection(svg,geo,meta);
+  else if(S.view==="iso") drawIso(svg,geo,meta);
+  else drawPlan(svg,geo,meta);
+  $("scaleTxt").textContent = S.view==="plan" ? "plan · not to scale" :
+    (S.view==="iso" ? "axonometric" : "section · fitted to sheet");
+
+  /* --- design table --- */
+  const rows=[]; let badge;
+  const spare = availDirect*(legs>1?legs:1) - need;
+  const fitRow = ()=>{
+    rows.push(["Needed between the POA and the door", mm(need)+" mm"+(legs>1?` over ${legs} legs`:"")]);
+    rows.push([legs>1?"You have, per leg × legs":"Straight run you have",
+      legs>1? `${mm(availDirect)} × ${legs} = ${mm(availDirect*legs)} mm` : mm(availDirect)+" mm"]);
+    rows.push([spare>=0?"Spare":"Short by",
+      `<b style="color:${spare>=0?'var(--pass)':'var(--spray)'}">${mm(Math.abs(spare))} mm</b>`]);
+  };
+
+  if(kind==="doorstep"){
+    rows.push(["Approach type","Level approach with a step at the threshold"]);
+    rows.push(["Step at the door", `${mm(S.rise)} mm — 150 max, aligned with the outside face of the door threshold, where a step in is unavoidable`]);
+    rows.push(["Route outside", `level or gently sloping, ${mm(width)} mm clear, cross fall no more than 1:${R.route.crossfall}`]);
+    rows.push(["No external steps","the whole rise is taken at the threshold, so nothing to set out on the path"]);
+    badge=`<span class="badge b-pass">single step at the door</span>`;
+  } else if(kind==="slope"){
+    const lvl = d.grad>=60;
+    rows.push(["Approach type", effRise<=0?"Level approach":(lvl?"Level approach":"Gently sloping approach")]);
+    rows.push(["Route", effRise<=0? `straight and level, ${mm(availDirect)} mm`
+      : `straight at 1:${d.grad.toFixed(1)} over ${mm(d.run)} mm — no landings needed, no steeper than 1:20`]);
+    if(d.entry>0) rows.push(["Level landing at the door", `${mm(d.entry)} mm — ${R.entry.ref}`]);
+    rows.push(["Clear width", mm(width)+" mm"+(S.drive?" (incl. 900 to pass a parked car)":"")]);
+    rows.push(["Max cross fall", "1:"+R.route.crossfall]);
+    if(effRise>0){
+      rows.push(["Steepest a plain route can be", mm(slopeNeed)+" mm needed at 1:20"]);
+      rows.push(["Straight run you have", mm(availDirect)+" mm"]);
+    }
+    badge=`<span class="badge b-pass">no ramp, no steps</span>`;
+  } else if(kind==="ramp"){
+    rows.push(["Ramp gradient", "1:"+d.g.toFixed(2)+(comfy?"":" — steepest allowed")]);
+    rows.push(["Flights", `${d.k} × ${mm(d.flightLen)} long, rising ${mm(d.flightRise)} each`]);
+    rows.push(["Max flight at this gradient", mm(R.ramp.len(d.g))+" mm"+(R.ramp.riseCap<Infinity?" · 500 rise cap":"")]);
+    rows.push(["Landings", `${d.landings} × ${mm(d.landLen)} min, clear of any door or gate swing`]);
+    rows.push(["Landing at the door", `${mm(d.entry)} mm min — ${R.entry.ref}`]);
+    if(legs>1) rows.push(["Turning landings", `${legs-1} × ${mm(d.landLen)}, one at every change of direction`]);
+    rows.push(["Clear width of flights", mm(width)+" mm"]);
+    fitRow();
+    rows.push(["Bottom landing", `a further ${mm(d.landLen)} at the foot — the drive can serve as this`]);
+    badge = !feasible ? `<span class="badge b-fail">not possible in this space</span>`
+          : legs>1 ? `<span class="badge b-warn">only by turning</span>`
+          : `<span class="badge b-pass">ramp fits</span>`;
+  } else {
+    rows.push(["Approach type","Stepped — steeply sloping plot, step-free not achievable"]);
+    rows.push(["Risers", `${d.N} @ ${Math.round(d.rise)} mm${d.ok?"":" — outside 75–150, adjust levels"}`]);
+    rows.push(["Going", `${d.going} mm min, uniform, suitable tread nosings`]);
+    rows.push(["Flights", `${d.flights} — no flight rising more than 1800 between landings`]);
+    rows.push(["Landing at the door", `${mm(d.entry)} mm min, level with the threshold — ${R.step.ref}e`]);
+    if(legs>1) rows.push(["Turning landings", `${legs-1} × ${mm(d.landLen)}, one at every change of direction`]);
+    rows.push(["Handrail", d.handrail?"one side, 850–1000 above pitch line, +300 past top and bottom nosings":"not required under 3 risers"]);
+    fitRow();
+    rows.push(["Bottom landing", `a further ${mm(d.landLen)} at the foot — the drive can serve as this`]);
+    rows.push(["Ramp instead would need", tight? mm(tight.core)+" mm at 1:"+tight.g : "—"]);
+    badge = !feasible ? `<span class="badge b-fail">not possible in this space</span>`
+          : legs>1 ? `<span class="badge b-warn">only by turning</span>`
+          : `<span class="badge b-warn">stepped</span>`;
+  }
+
+  if(!feasible){
+    const bestCore = Math.min(tight?tight.core:Infinity, (st&&st.ok&&stepsAllowed)?st.core:Infinity);
+    const bestMode = (st&&st.ok&&stepsAllowed&&st.core<=(tight?tight.core:Infinity))?"steps":"ramp";
+    const maxRise = maxRiseIn(availDirect,R,bestMode);
+    rows.unshift(["Verdict",`<b style="color:var(--spray)">No compliant arrangement fits this plot</b>`]);
+    rows.push(["Shortest compliant arrangement", mm(bestCore)+" mm straight, "+(bestMode==="steps"?"stepped":"ramped")]);
+    rows.push(["Folding it back on itself needs", !isFinite(foldLegs)
+      ? `nothing — every turn costs a ${mm(kind==="steps"?R.step.landing:R.ramp.landing)} landing and your straight run is shorter than that`
+      : foldLegs>6 ? `${foldLegs} legs — far past anything buildable`
+      : `${foldLegs} legs and about ${mm(foldLegs*routeW)} mm of frontage — you have ${mm(S.across)}`]);
+    if(foldLegs>landCount) rows.push(["Why turning won't rescue it",
+      `you can only turn on a landing, and this arrangement has ${landCount}, so it folds into ${landCount} leg${landCount>1?"s":""} at most`]);
+    rows.push(["Rise this space could take", maxRise>0
+      ? mm(maxRise)+` mm — that is ${mm(effRise-maxRise)} mm of level to lose at the POA`
+      : "none — this run is too short for any compliant arrangement"]);
+    rows.push(["Or lengthen the run to", mm(bestCore)+" mm from the door to the POA"]);
+  }
+  $("fitBadge").innerHTML=badge;
+  $("design").innerHTML = rows.map(r=>`<div class="srow"><div class="k">${r[0]}</div><div class="v">${r[1]}</div></div>`).join("");
+
+  /* --- outcome, in plain English --- */
+  const spare2 = availDirect - need;
+  let st8, head, body;
+  const F = S.door==="front" ? "front door" : "patio door";
+  if(kind==="doorstep"){
+    st8="pass"; head="It works — one step at the door";
+    body=`<p>The whole <b>${mm(S.rise)}</b> is taken at the threshold, so there is nothing to set out on the path.
+      Keep the riser lined up with the outside face of the door threshold. <span class="ref">1.14c</span></p>
+      <p>Open the explainer below before you rely on it. 150 is the ceiling and it only applies where a step in
+      is genuinely unavoidable.</p>`;
+  } else if(kind==="slope"){
+    st8="pass"; head="It works — no ramp, no steps";
+    body = effRise<=0
+      ? `<p>Nothing to take out. Keep the path <b>${mm(width)}</b> wide with cross fall no steeper than 1:${R.route.crossfall}.</p>`
+      : `<p>A straight path at <b>1:${d.grad.toFixed(1)}</b> takes out the <b>${mm(effRise)}</b> over
+         <b>${mm(d.run)}</b>. No landings, nothing to set out.</p>
+         <p>You need <b>${mm(need)}</b> from the point of access to the ${F}${d.entry>0?` (including the ${mm(d.entry)} level landing at the door)`:""}
+         and you have <b>${mm(availDirect)}</b>.</p>`;
+  } else if(kind==="ramp" && feasible && legs===1){
+    st8="pass"; head="It works — ramped";
+    body=`<p>A ramp at <b>1:${d.g.toFixed(2)}</b> in <b>${d.k}</b> flight${d.k>1?"s":""} with
+      <b>${d.landings}</b> landings.</p>
+      <p>Needs <b>${mm(need)}</b> from the point of access to the ${F}. You have <b>${mm(availDirect)}</b>,
+      so you are <b>${mm(Math.abs(spare2))} ${spare2>=0?"spare":"short"}</b>.</p>`;
+  } else if(kind==="steps" && feasible && legs===1){
+    st8="warn"; head="It works, but only as steps";
+    body=`<p><b>${d.N} risers @ ${Math.round(d.rise)}</b> with <b>${d.going}</b> goings and a
+      <b>${mm(d.entry)}</b> landing at the door. Needs <b>${mm(need)}</b> from the point of access,
+      you have <b>${mm(availDirect)}</b>.</p>
+      <p>Steps are only acceptable where step-free cannot be achieved. Your plot is 1:${cls.n.toFixed(1)},
+      steeper than the 1:15 that makes it a steeply sloping plot, so you have the argument.
+      Write down why step-free was not possible. <span class="ref">1.3, 1.4, 1.8</span></p>`;
+  } else if(feasible && legs>1){
+    st8="warn"; head="It works, but only if you turn the path";
+    body=`<p>Straight will not do it. Folded into <b>${legs} legs</b> of about <b>${mm(availDirect)}</b> with
+      <b>${legs-1}</b> turning landing${legs>2?"s":""} of ${mm(meta.landing)}, it fits.</p>
+      <p>Footprint is about <b>${mm(legs*routeW)}</b> across and you said you have <b>${mm(S.across)}</b>.
+      A landing is required at every change of direction. <span class="ref">${meta.landRef}</span></p>
+      <p>Look at the plan view. That is the shape you would be building.</p>`;
+  } else {
+    st8="fail"; head="It will not fit";
+    const bestMode = (st&&st.ok&&stepsAllowed&&st.core<=(tight?tight.core:Infinity))?"stepped":"ramped";
+    body=`<p>The shortest compliant <b>${bestMode}</b> arrangement needs <b>${mm(need)}</b> from the point of
+      access to the ${F}. You have <b>${mm(availDirect)}</b>, so you are <b>${mm(need-availDirect)} short</b>.</p>
+      <p>${!isFinite(foldLegs)
+        ? "Turning the path makes it worse, because every change of direction costs a landing longer than the run you would gain."
+        : foldLegs>landCount
+          ? `Turning does not rescue it either. You can only turn on a landing and this arrangement has ${landCount}, so it folds into ${landCount} leg${landCount>1?"s":""} at most.`
+          : `Folding it would take ${foldLegs} legs and about ${mm(foldLegs*routeW)} of frontage, and you said you have ${mm(S.across)}.`}</p>
+      <p>Something has to move. The options below are ranked, and moving the point of access is usually the
+      cheapest on a plot that is already sold.</p>`;
+  }
+  $("outcome").className="outcome o-"+st8;
+  $("outcome").innerHTML=`<h3>${head}</h3>${body}`;
+  $("outCap").textContent=`${RULES[S.cat].name.split(" ")[0]} · ${S.door==="front"?"front":"rear"}`;
+  renderExplainers(R,cls,kind,effRise,availDirect);
+
+  /* --- options --- */
+  buildOptions(R,cls,effRise,tight,comfy,st,kind,legs,availDirect,width,feasible,need);
+
+  /* --- requirements --- */
+  $("reqCat").textContent = R.name;
+  $("catHint").textContent = R.note;
+  $("reqs").innerHTML = requirements(R,cls,kind).map(r=>
+    `<li>${r[0]} <span class="ref">${r[1]}</span></li>`).join("");
+
+  checkAsBuilt();
+  LAST={geo,meta,cls,kind,d,R};
+}
+
+/* ---------- print / PDF: redraw everything black on white ---------- */
+let LAST=null;
+function buildPrintSheet(){
+  if(!LAST) return;
+  PRINT=true;
+  const {geo,meta,cls,kind}=LAST, R=RULES[S.cat];
+  const grad = isFinite(cls.n)? "1:"+cls.n.toFixed(2) : "level";
+  $("printhead").innerHTML =
+    `<div class="tb">
+       <div>Site<b>${esc($("site").value)||"—"}</b></div>
+       <div>Plot<b>${esc($("plot").value)||"—"}</b></div>
+       <div>Date<b>${esc($("dat").value)||new Date().toLocaleDateString("en-GB")}</b></div>
+       <div>Category<b>${R.name}</b></div>
+       <div>Rise FFL to POA<b>${mm(S.rise)} mm</b></div>
+       <div>Straight run<b>${mm(meta.dist)} mm</b></div>
+       <div>Plot gradient<b>${grad} · ${cls.deg.toFixed(2)}&deg;</b></div>
+       <div>Approach<b>${kind==="steps"?"Stepped":kind==="ramp"?"Ramped":cls.label}</b></div>
+     </div>`;
+  $("pvmeta").textContent = `${$("site").value||"site"} · plot ${$("plot").value||"—"}`;
+  [["pSec",drawSection],["pIso",drawIso],["pPlan",drawPlan]].forEach(([id,fn])=>{
+    const t=$(id); if(!t) return; t.innerHTML=""; fn(t,geo,meta);
+  });
+  ["pvs1","pvs2","pvs3"].forEach(id=>{ const e=$(id); if(e) e.textContent="dimensions in mm"; });
+  const stage=$("dwg"); stage.innerHTML="";
+  (S.view==="sec"?drawSection:S.view==="iso"?drawIso:drawPlan)(stage,geo,meta);
+}
+function endPrint(){ PRINT=false; render(); }
+const esc=v=>String(v||"").replace(/[<>&]/g,ch=>({"<":"&lt;",">":"&gt;","&":"&amp;"}[ch]));
+
+/* ---------- the gradient scale ---------- */
+function drawScale(cls){
+  const svg=$("scaleSvg"); svg.innerHTML="";
+  const W=620,H=62,L=10,Rr=W-10, y=30;
+  const lo=1/70, hi=1/5;
+  const X=n=>L+((1/n)-lo)/(hi-lo)*(Rr-L);
+  const zones=[[70,60,"#4FC7A1","LEVEL"],[60,20,"#7FBFA8","GENTLY SLOPING"],[20,15,"#F0A93B","RAMPED"],[15,5,"#FF3E7F","STEEPLY SLOPING"]];
+  zones.forEach(z=>{
+    el("rect",{x:X(z[0]),y:y-9,width:Math.max(0,X(z[1])-X(z[0])),height:18,fill:z[2],opacity:.22},svg);
+    el("rect",{x:X(z[0]),y:y+9,width:Math.max(0,X(z[1])-X(z[0])),height:2,fill:z[2]},svg);
+    const cx=(X(z[0])+X(z[1]))/2;
+    if(X(z[1])-X(z[0])>60) txt(svg,cx,y+26,z[3],{anchor:"middle",size:8.5,fill:z[2],ls:"0.14em"});
+  });
+  [60,20,15,12,8].forEach(n=>{
+    el("line",{x1:X(n),y1:y-13,x2:X(n),y2:y+11,stroke:"#4A554E","stroke-width":1},svg);
+    txt(svg,X(n),y-17,"1:"+n,{anchor:"middle",size:9});
+  });
+  if(isFinite(cls.n)){
+    const x=clamp(X(clamp(cls.n,5,70)),L,Rr);
+    el("path",{d:`M ${x} ${y-11} l -7 -12 l 14 0 Z`,fill:"#EAE7DE"},svg);
+    el("line",{x1:x,y1:y-11,x2:x,y2:y+12,stroke:"#EAE7DE","stroke-width":2},svg);
+    txt(svg,x,y+46,"1:"+cls.n.toFixed(1),{anchor:"middle",size:11,fill:"#EAE7DE",extra:{"font-weight":700}});
+  }
+}
+
+/* ---------- options engine ---------- */
+function buildOptions(R,cls,rise,tight,comfy,st,kind,legs,avail,width,feasible,need){
+  const out=[]; const c1=S.cat===1;
+  const shortBy = Math.max(0, (need||0)-avail);
+
+  if(kind==="doorstep"){
+    out.push(["live","One step at the door does it",
+      `A rise of ${mm(rise)} is inside the 150 that M4(1) allows at the threshold where a step in is unavoidable. Keep the route outside level or gently sloping and take the whole rise at the door, aligned with the outside face of the threshold. Not available on M4(2) or M4(3). <span class="ref">1.14c</span>`]);
+  }
+  if(feasible===false){
+    out.push(["","Not possible in this space",
+      `The shortest compliant arrangement needs <span class="num">${mm(need)}mm</span> between the point of access and the door and you have <span class="num">${mm(avail)}mm</span>. Nothing you do with gradients or riser heights closes that — the fixed 900 landing at the door and the 280 minimum going set the floor. Something below has to move.`]);
+  }
+  if(kind==="slope"){
+    out.push(["live","No ramp and no steps needed",
+      `At 1:${isFinite(cls.n)?cls.n.toFixed(1):"—"} the route runs straight from the point of access to the threshold. Keep it <span class="num">${mm(width)}mm</span> clear, cross fall no more than 1:${R.route.crossfall}, and hold the shallowest gradient the plot allows. <span class="ref">1.3, ${R.route.ref}</span>`]);
+  }
+  if(comfy && kind==="ramp"){
+    out.push(["live","It fits as it is",
+      `A ramp at 1:${comfy.g.toFixed(2)} takes <span class="num">${mm(comfy.total)}mm</span> of developed length and you have <span class="num">${mm(avail)}mm</span>. Take the shallowest gradient that fits — the guidance asks for the shallowest that can reasonably be achieved. <span class="ref">1.3</span>`]);
+  }
+
+  if(shortBy>0){
+    out.push([legs>1?"live":"", "Lengthen the route",
+      `You need <span class="num">${mm(shortBy)}mm</span> more developed length. Turning back on itself in ${legs} legs does it, with ${legs-1} landing${legs>2?"s":""} of ${R.ramp.landing}mm at each change of direction, and a footprint roughly <span class="num">${mm(legs*(S.comm?R.ramp.widthComm:R.ramp.widthPriv))}mm</span> across. <span class="ref">${R.ramp.ref}</span>`]);
+
+    let maxRiseDirect=0;                       // biggest rise that still ramps into the run available
+    for(let h=25; h<=rise; h+=5){ const t=rampAt(h,R.ramp.steep,R); if(t && t.core<=avail) maxRiseDirect=h; else break; }
+    const cut = Math.max(0, rise - maxRiseDirect);
+    out.push(["live","Move the point of access",
+      `The point of access is wherever a visitor would normally get out of a car — it is not fixed. To ramp straight in over <span class="num">${mm(avail)}mm</span> the rise has to come down to <span class="num">${mm(maxRiseDirect)}mm</span>, so you need to find <span class="num">${mm(cut)}mm</span> of level by moving the parking or drop-off up the slope, or bringing it closer. Usually the cheapest lever on a sold plot. <span class="ref">1.2, App. A</span>`]);
+
+    if(c1 && !S.stepDoor && rise>150){
+      out.push(["","150mm step at the door",
+        `Where a step into the dwelling is unavoidable, M4(1) allows a rise of up to 150mm aligned with the outside face of the threshold. That knocks the outside rise to <span class="num">${mm(rise-150)}mm</span> and shortens the ramp by <span class="num">${mm(150*R.ramp.steep)}mm</span>. Not available on M4(2) or M4(3). <span class="ref">1.14c</span>`]);
+    }
+
+    out.push(["","Approach a different entrance",
+      `Where step-free to the principal entrance is not possible, the route can go to a suitable alternative entrance instead. Look at side and rear doors against the levels before you rebuild the front. ${S.cat===2?"On M4(2) the rest of the approach provisions still apply to both routes. <span class='ref'>2.7</span>":"<span class='ref'>1.5</span>"}`]);
+
+    out.push(["","Regrade the external levels",
+      `Raising the ground at the point of access, or terracing the front garden, cuts the rise directly. Keep the finished level clear of the DPC and check the make-up against C2 and C4 for moisture before you commit. <span class="ref">0.15</span>`]);
+
+    if(c1){
+      const stepOK = cls.key==="steep";
+      out.push([stepOK?"live":"off", stepOK?"Stepped approach":"Stepped approach — weak here",
+        stepOK
+          ? `The plot is steeper than 1:15, so a stepped approach is acceptable where step-free cannot be achieved: ${st?`<span class="num">${st.N} risers @ ${Math.round(st.rise)}mm</span> with ${st.going}mm goings over about <span class="num">${mm(st.total)}mm</span>`:"—"}. Record why step-free was not possible before you rely on this. <span class="ref">1.4, 1.8</span>`
+          : `The plot gradient is 1:${cls.n.toFixed(1)}, which is not a steeply sloping plot. Steps become hard to justify — the guidance is step-free where possible and stepped only where unavoidable. Expect building control to ask why. <span class="ref">1.3, 1.4, 1.8</span>`]);
+    } else {
+      out.push(["off","Stepped approach — not available",
+        `${S.cat===2?"M4(2)":"M4(3)"} requires a step-free approach route. Steps can only ever be an additional route alongside it. <span class="ref">${S.cat===2?"2.6, 2.7, 2.11":"3.8, 3.11"}</span>`]);
+    }
+  }
+
+  out.push(["","Check the planning condition first",
+    `M4(2) and M4(3) only bite where a planning condition imposes them. If no condition was imposed, M4(1) applies and your options widen considerably. Confirm which one this plot was consented under before you design anything. <span class="ref">0.3, 0.6</span>`]);
+
+  $("options").innerHTML = out.map(o=>
+    `<div class="opt ${o[0]}"><h4>${o[1]}</h4><p>${o[2]}</p></div>`).join("");
+}
+
+/* ---------- explainers: the why and when behind the numbers ---------- */
+function renderExplainers(R,cls,kind,rise,avail){
+  const cat=S.cat, rear=S.door==="rear", ex=[];
+  const runFor=h=>mm(20*h);
+
+  ex.push(["The 150 step at the front door — when can I have it?", `
+    <p>M4(1) only. Where a step into the dwelling is unavoidable the rise can be up to <b>150</b>, and the riser
+    has to line up with the outside face of the door threshold, so you step off the paving straight into the
+    doorway. <span class="ref">1.14c</span></p>
+    <p><b>Unavoidable is the test.</b> If the path from the point of access is long enough to take the height out
+    at 1:20 or shallower, the step is avoidable and building control can say so. The guidance is step-free where
+    possible. <span class="ref">1.3, 1.4</span> As a rule: 150 needs ${runFor(150)} of path, 100 needs
+    ${runFor(100)}, 75 needs ${runFor(75)}.</p>
+    <p><b>The threshold is separate.</b> Whatever you do with the step, the threshold unit still has to be an
+    accessible threshold, 15mm maximum total upstand with anything over 5mm chamfered. The 150 does not buy you
+    a high cill on top. <span class="ref">1.14b, App. A</span></p>
+    <p><b>Not available on M4(2) or M4(3).</b> Both require step-free access to the entrance, with no 150
+    allowance. <span class="ref">2.6, 2.7, 3.8</span></p>
+    <p>Build it at 140. 150 is a ceiling, not a target, and paving laid proud or screed run high puts you over
+    on the day.</p>
+    <p class="now">On your numbers: ${
+      cat!==1 ? `you are on M4(${cat}), so this is not available at all.`
+      : rise<=0 ? "there is no height to deal with."
+      : rise<=150 ? `your rise is ${mm(rise)}, so one step at the door covers it — provided you can show a
+        path of ${runFor(rise)} was not achievable.`
+      : `your rise is ${mm(rise)}, which is over 150. One step will not cover it. You would need
+        ${runFor(rise)} of path to avoid steps altogether, or a stepped approach.`}</p>`]);
+
+  ex.push(["What counts as the point of access?", `
+    <p>The point at which a person visiting the dwelling would normally get out of a car before approaching it.
+    It can be inside or outside the plot. <span class="ref">App. A</span></p>
+    <p>Where parking is not within the curtilage, the provisions apply between the dwelling and the nearest point
+    a visitor, including a disabled person, would expect to get in and out of a car. They stop at the curtilage of
+    the development. <span class="ref">1.2</span></p>
+    <p><b>It is not fixed by the drawing.</b> Moving the parking or drop-off closer to the door, or further up the
+    slope, cuts the height you have to deal with. On a plot that is already sold this is normally the cheapest
+    lever you have.</p>`]);
+
+  ex.push(["Which landings count against my distance?", `
+    <p>Every ramp flight needs a landing top and bottom, minimum ${mm(R.ramp.landing)} and clear of any door or
+    gate swing. Steps need landings top and bottom, minimum ${mm(R.step.landing)}.
+    <span class="ref">${R.ramp.ref}, ${R.step.ref}e</span></p>
+    <p><b>The landing at the door counts.</b> It sits between the threshold and the point of access, so it eats
+    into the distance you measured. This tool charges you for it: ${mm(R.entry.ramp)} on a ramp
+    ${R.entry.ref?`(<span class="ref">${R.entry.ref}</span>)`:""}, ${mm(R.entry.step)} on steps.</p>
+    <p><b>The landing at the foot usually does not.</b> It is normally the drive or the parking apron, which is
+    there anyway. The drawings show it beyond the point of access and do not charge you for it. If there is no
+    hard standing at the bottom, add it back.</p>`]);
+
+  ex.push(["Level, gently sloping, ramped or stepped?", `
+    <p>Level is no steeper than 1:60. Gently sloping is 1:60 to 1:20. Ramped is 1:20 to 1:12
+    ${cat===3?"(1:20 to 1:15 on M4(3))":""}. A steeply sloping plot is steeper than 1:15.
+    <span class="ref">App. A${cat===3?", 3.10a":""}</span></p>
+    <p>Up to 1:20 the path just runs. No landings, nothing to set out.</p>
+    <p>Steeper than 1:20 it is a ramp: landings top and bottom, an intermediate landing between flights and at
+    every change of direction, and flight lengths capped by gradient. <span class="ref">${R.ramp.ref}</span></p>
+    <p>Steps are only acceptable where step-free cannot be achieved, which normally means a steeply sloping plot.
+    <span class="ref">1.4, 1.8</span></p>
+    <p><b>Worth knowing:</b> once the landing at the door is counted, a straight M4(1) ramp needs a plot no
+    steeper than about 1:15 — which is exactly where the guidance draws the steeply sloping line. Some rises are
+    worse: 500 needs about 1:16.8 because it tips into a second flight and a second landing.</p>
+    <p class="now">Your plot is ${isFinite(cls.n)?"1:"+cls.n.toFixed(1):"level"}, which is ${cls.label.toLowerCase()}.</p>`]);
+
+  ex.push(["Front or rear — can the patio be the accessible entrance?", `
+    <p><b>M4(1):</b> the provisions normally apply to the principal private entrance, but where that is not
+    possible, access to a suitable alternative entrance is reasonable. So the rear or patio door can carry the
+    accessible approach. Keep a record of why the front could not be done.
+    <span class="ref">1.5</span></p>
+    <p>The whole route still has to comply the way round: ${mm(R.route.width)} minimum clear width, suitable
+    surface, cross fall no steeper than 1:${R.route.crossfall}, and gradients as above.
+    <span class="ref">${R.route.ref}</span></p>
+    <p><b>M4(2):</b> a step-free route to a suitable alternative private entrance is allowed where the principal
+    entrance cannot be done step-free, but every other approach provision still applies to both routes.
+    <span class="ref">2.7</span> The patio door itself needs 850 clear opening and an accessible threshold.
+    <span class="ref">2.21, 2.20 d–i</span> And you still need step-free access to the private outdoor space
+    connected to the entrance storey. <span class="ref">M4(2) performance b</span></p>
+    <p><b>M4(3):</b> step-free is required to every private entrance, so doing the rear instead of the front does
+    not solve it. <span class="ref">3.8</span></p>
+    <p class="now">${rear
+      ? (cat===1 ? "You are designing the rear route. On M4(1) that is a legitimate answer where the front cannot be done — record why."
+        : cat===2 ? "You are designing the rear route. On M4(2) this can be the step-free one, but the front route still has to meet everything except step-free, and the patio itself needs step-free access too."
+        : "You are designing the rear route, but M4(3) needs step-free to every private entrance. Doing the rear does not let the front off.")
+      : "You are designing the front route. Switch to Rear / patio at the top if the front cannot be made to work."}</p>`]);
+
+  ex.push(["Which category applies to this plot?", `
+    <p>M4(1) is mandatory for every new dwelling unless a planning condition imposes M4(2) or M4(3). Only one
+    applies to any given dwelling. <span class="ref">0.3</span></p>
+    <p>Where an optional requirement applies, the person carrying out the work must tell the building control
+    body. <span class="ref">0.6</span></p>
+    <p>Check the decision notice and the approved drawings before you design anything. It decides whether a step
+    is allowed at all, and it is the single thing most likely to change the answer above.</p>
+    <p class="now">You have this set to ${R.name}. ${R.note}</p>`]);
+
+  $("explainers").innerHTML = ex.map(([t,b])=>
+    `<details class="ex"><summary>${t}</summary><div class="body">${b}</div></details>`).join("");
+}
+
+/* ---------- requirement schedule ---------- */
+function requirements(R,cls,kind){
+  const w=(S.comm?R.ramp.widthComm:R.ramp.widthPriv);
+  const L=[];
+  L.push([`Route at least ${w}mm clear width, cross fall no more than 1:${R.route.crossfall}.`, R.route.ref]);
+  L.push(["Ground surface firm, even and smooth enough to be wheeled over. No loose gravel or shingle.","App. A"]);
+  if(S.drive) L.push(["Where the drive forms part of the route, an extra 900mm so a wheelchair user can pass a parked car.","1.6d"]);
+  if(kind==="ramp"){
+    L.push([`Flight lengths: ${S.cat===1?"up to 1:15 no longer than 10m, up to 1:12 no longer than 5m":"per the gradient chart, and no flight rising more than 500mm"}.`,R.ramp.ref]);
+    L.push([`Top and bottom landing to every flight, an intermediate landing between flights and at every change of direction, each at least ${R.ramp.landing}mm long and clear of any door or gate swing.`,R.ramp.ref]);
+    if(S.cat===2&&S.comm){
+      L.push(["Communal ramp rising 300mm or more also needs a stepped route alongside it.","2.8"]);
+      L.push(["That stepped route: rise 150–170mm, going 280–425mm, 900mm wide, landings 900mm, handrail to any flight of three or more risers.","2.11"]);
+    }
+  }
+  if(kind==="steps"){
+    L.push(["Steps uniform, rise 75–150mm, going at least 280mm, with suitable tread nosings.","1.8a, 1.8b"]);
+    L.push(["No flight rising more than 1800mm between landings. Landings at least 900mm long.","1.8c, 1.8e"]);
+    L.push(["Handrail one side to any flight of three or more risers, 850–1000mm above the pitch line, running 300mm past the top and bottom nosings.","1.8f"]);
+  }
+  if(kind==="doorstep"){
+    L.push(["Step into the dwelling no more than 150mm rise, aligned with the outside face of the door threshold.","1.14c"]);
+    L.push(["Route outside level or gently sloping, so the whole rise is taken at the door and nothing is set out on the path.","1.4"]);
+  }
+  if(S.cat===1){
+    L.push(["Entrance door clear opening at least 775mm, accessible threshold (level, or upstand no more than 15mm with anything over 5mm chamfered).","1.14a, 1.14b, App. A"]);
+  }
+  if(S.cat===2){
+    L.push(["Level landing 1200 × 1200mm outside the entrance, covered 900 wide × 600 deep, with automatic lighting.","2.20a–c"]);
+    L.push(["Entrance door clear opening at least 850mm, 300mm nib to the leading edge held for 1200mm beyond, reveal no deeper than 200mm.","2.20d, f, g"]);
+    L.push(["Parking: at least one bay that can be widened to 3.3m, level or as shallow as the site allows, step-free to the entrance.","2.12"]);
+  }
+  if(S.cat===3){
+    L.push(["Level landing 1500 × 1500mm outside the entrance, covered 1200 × 1200mm, 1500mm turning circle inside the door.","3.22a, b, d"]);
+    L.push(["Level passing or turning space 1500 × 1500mm at each end of the route and at least every 10m along it.","3.9d"]);
+    L.push(["Parking bay with a 1200mm access zone to one side and to the rear, level, 2200mm clear headroom.","3.12"]);
+    L.push(["Any steps are an additional route only, never the approach itself, and single steps are avoided.","3.8, 3.11g"]);
+  }
+  if(S.door==="rear"){
+    if(S.cat===1) L.push(["Where step-free to the principal private entrance is not possible, access to a suitable alternative entrance is reasonable. Record why the front could not be done.","1.5"]);
+    if(S.cat===2){
+      L.push(["Step-free may be provided to a suitable alternative private entrance, but every other approach provision still applies to both routes.","2.7"]);
+      L.push(["The patio door needs 850 clear opening, a 300mm nib to the leading edge and an accessible threshold.","2.21, 2.20 d–i"]);
+      L.push(["Step-free access is also required to the private outdoor space connected to the entrance storey.","M4(2) performance b"]);
+    }
+    if(S.cat===3){
+      L.push(["Step-free is required to every private entrance, so the rear route does not let the front off.","3.8"]);
+      L.push(["Private outdoor space needs 1500mm clear width and a 1500mm level turning circle, with a path at least 1050mm to any store.","3.45"]);
+    }
+    if(S.comm||S.cat>1) L.push(["Every gate along the route needs 850mm clear opening width with a 300mm nib to the leading edge.", S.cat===3?"3.9g":"2.9f"]);
+  }
+  L.push(["Provisions apply within the curtilage only, and to the nearest point a visitor would expect to get in and out of a car where parking is not in the plot.","1.2"]);
+  return L;
+}
+
+/* ---------- as-built checker ---------- */
+function checkAsBuilt(){
+  const R=RULES[S.cat], s=R.step;
+  const rows=[
+    ["Step rise", +$("abRise").value, v=>v>=s.minR&&v<=s.maxR, `${s.minR}–${s.maxR}mm`],
+    ["Going", +$("abGo").value, v=>v>=s.minGo&&v<=s.maxGo, s.maxGo===Infinity?`${s.minGo}mm min`:`${s.minGo}–${s.maxGo}mm`],
+    ["Clear width", +$("abW").value, v=>v>=(S.comm?R.ramp.widthComm:R.ramp.widthPriv), `${(S.comm?R.ramp.widthComm:R.ramp.widthPriv)}mm min`],
+    ["Cross fall", +$("abX").value, v=>v>=R.route.crossfall, `1:${R.route.crossfall} max`],
+    ["Landing length", +$("abLand").value, v=>v>=R.ramp.landing, `${R.ramp.landing}mm min on a ramp`],
+    ["Threshold upstand", +$("abThr").value, v=>v<=15, "15mm max, over 5mm chamfered"]
+  ];
+  $("abOut").innerHTML = rows.map(r=>{
+    const ok=r[2](r[1]);
+    return `<div class="chk"><div>${r[0]} <span class="ref">${r[3]}</span></div>
+      <div class="r ${ok?"ok":"no"}">${ok?"pass":"fail"}</div></div>`;
+  }).join("");
+}
+
+/* =======================================================================
+   WIRING
+   ======================================================================= */
+function link(numId, rangeId, key, min, max){
+  const n=$(numId), r=rangeId?$(rangeId):null;
+  const set=v=>{ v=clamp(+v||0,min,max); S[key]=v; n.value=v; if(r) r.value=v; render(); };
+  n.addEventListener("input",e=>{ const v=+e.target.value; if(!isNaN(v)){ S[key]=clamp(v,min,max); if(r) r.value=S[key]; render(); }});
+  n.addEventListener("blur",e=>set(e.target.value));
+  if(r) r.addEventListener("input",e=>set(e.target.value));
+}
+link("rise","riseR","rise",0,3000);
+link("dist","distR","dist",500,40000);
+link("leg",null,"leg",1200,40000);
+link("across",null,"across",900,30000);
+
+/* the straight leg can never exceed the straight-line separation */
+function tieLeg(){ if(S.leg>S.dist){ S.leg=S.dist; $("leg").value=S.dist; } }
+$("dist").addEventListener("input",()=>{ tieLeg(); });
+$("leg").addEventListener("blur",()=>{ tieLeg(); render(); });
+
+document.querySelectorAll("#door button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("#door button").forEach(x=>x.setAttribute("aria-pressed","false"));
+  b.setAttribute("aria-pressed","true"); S.door=b.dataset.d; doorLabels(); render();
+}));
+function doorLabels(){
+  const rear=S.door==="rear";
+  $("riseLab").textContent = rear
+    ? "Height difference — patio door cill to point of access"
+    : "Height difference — entrance FFL to point of access";
+  $("distLab").textContent = rear
+    ? "Direct distance — patio door to point of access, round the way you would walk"
+    : "Direct distance — threshold to point of access";
+  $("doorHint").textContent = rear
+    ? "Designing the approach to the rear or patio door as the accessible entrance. Measure round the side, not through the house."
+    : "Designing the approach to the principal private entrance.";
+}
+
+document.querySelectorAll("#cat button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("#cat button").forEach(x=>x.setAttribute("aria-pressed","false"));
+  b.setAttribute("aria-pressed","true"); S.cat=+b.dataset.c;
+  $("stepDoorWrap").style.display = S.cat===1?"flex":"none";
+  if(S.cat!==1){ S.stepDoor=false; $("stepDoor").checked=false; }
+  render();
+}));
+["drive","comm","stepDoor"].forEach(id=>$(id).addEventListener("change",e=>{ S[id]=e.target.checked; render(); }));
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-selected","false"));
+  b.setAttribute("aria-selected","true"); S.view=b.dataset.v; render();
+}));
+$("yaw").addEventListener("input",e=>{ S.yaw=+e.target.value; render(); });
+$("pit").addEventListener("input",e=>{ S.pit=+e.target.value; render(); });
+["abRise","abGo","abW","abX","abLand","abThr"].forEach(id=>$(id).addEventListener("input",checkAsBuilt));
+$("printBtn").addEventListener("click",()=>{ buildPrintSheet(); setTimeout(()=>window.print(),60); });
+window.addEventListener("beforeprint",buildPrintSheet);   // also catches Ctrl+P and the browser menu
+window.addEventListener("afterprint",endPrint);
+if(window.matchMedia){                                    // Safari and older engines
+  const mq=window.matchMedia("print");
+  const onMq=e=>e.matches?buildPrintSheet():endPrint();
+  if(mq.addEventListener) mq.addEventListener("change",onMq); else if(mq.addListener) mq.addListener(onMq);
+}
+$("resetBtn").addEventListener("click",()=>{
+  S.rise=500;S.dist=6000;S.leg=6000;S.drive=false;S.comm=false;S.stepDoor=false;S.door="front";
+  document.querySelectorAll("#door button").forEach(x=>x.setAttribute("aria-pressed", x.dataset.d==="front"?"true":"false"));
+  doorLabels();
+  S.across=6000;
+  $("rise").value=$("riseR").value=500; $("dist").value=$("distR").value=6000; $("leg").value=6000; $("across").value=6000;
+  $("drive").checked=$("comm").checked=$("stepDoor").checked=false; render();
+});
+/* offline install: only registers when served over http(s), ignored from a plain file */
+if("serviceWorker" in navigator && location.protocol.indexOf("http")===0){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+$("dat").value = new Date().toLocaleDateString("en-GB");
+doorLabels();
+render();
+</script>
+</body>
+</html>
